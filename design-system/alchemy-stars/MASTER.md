@@ -1,10 +1,10 @@
 # Alchemy Stars design contract
 
-Updated 2026-10-15. See [source and provenance](../../DESIGN.md). This contract adapts the pinned Linear reference to an Avalonia desktop editor; it is not a landing-page template.
+Updated 2026-11-30. See [source and provenance](../../DESIGN.md). The default native Avalonia theme uses shadcn/ui control patterns and a zinc palette.
 
 ## Product and layout
 
-Alchemy Stars is a CAST animation and model workbench. Keep the asset library, central viewport, layer timeline, inspector, Model merger, dual-wield workspace and COD database. Favor flat adjoining panels with hairline dividers over floating or nested cards.
+Alchemy Stars is a CAST animation and model workbench. The asset library, viewport, timeline and inspector use framed panels with a one-DIP border. Keep navigation and the status line adjacent to the work area.
 
 - Normal window: 1460 × 900 DIP. Supported minimum: 900 × 600 DIP.
 - Sidebar: 172 DIP, compact mode: 56 DIP. Preserve collapsible groups and remembered state.
@@ -18,30 +18,31 @@ Use the existing `Alchemy…Brush` resources, owned by `ModernDesktopAppearance`
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Canvas | #f6f7f8 | #010102 |
-| Sidebar | #f6f7f8 | #101112 |
-| Surface | #ffffff | #0f1011 |
-| Raised surface | #f4f5f6 | #18191a |
-| Primary text | #202125 | #f7f8f8 |
-| Secondary text | #646970 | #a0a4ad |
-| Decorative divider | #e3e5e8 | #23252a |
-| Interactive boundary | #878b95 | #686c74 |
-| Primary action | #5e6ad2 | #5e6ad2 |
-| Accent text / focus | #535fbc | #9da7ff |
-| Primary hover | #535fbc | #535fbc |
-| Neutral selection | #e9eaed | #24262b |
+| Canvas | #f4f4f5 | #121214 |
+| Sidebar | #fafafa | #141416 |
+| Surface | #ffffff | #18181b |
+| Raised surface | #fafafa | #222225 |
+| Primary text | #18181b | #fafafa |
+| Secondary text | #6b6b74 | #a1a1aa |
+| Decorative divider | #e4e4e7 | #303036 |
+| Interactive boundary | #85858f | #73737d |
+| Primary action | #18181b | #e4e4e7 |
+| Primary action text | #ffffff | #18181b |
+| Focus | #52525b | #a1a1aa |
+| Primary hover | #303036 | #fafafa |
+| Neutral selection | #efeff1 | #303036 |
 | Error | #b3263b | #ff8d9b |
 | Success | #237542 | #67ce8d |
 
-Reserve indigo for primary actions, focus and meaningful active controls. Navigation and icons remain neutral. Decorative hairlines do not replace the stronger boundary needed to identify inputs. Aim for at least 4.5:1 normal-text contrast and 3:1 meaningful non-text contrast. Disabled controls are exempt but still identifiable.
+Use high-contrast zinc for the primary action. Keep selection visually distinct from primary buttons. Use the stronger boundary for inputs and a distinct focus outline. Aim for at least 4.5:1 normal-text contrast and 3:1 meaningful non-text contrast.
 
 ## Typography, spacing and shape
 
-- Font stack: Inter, Segoe UI, Microsoft YaHei UI, sans-serif. Do not bundle Linear's proprietary fonts.
+- Font stack is Inter, Segoe UI, Microsoft YaHei UI and sans-serif.
 - Body and controls: 13 DIP; secondary labels: 12; section titles: 15; page titles: 18.
 - Normal letter spacing, including headings. Keep technical identifiers readable and selectable where appropriate.
 - Spacing scale: 4, 8, 12, 16, 24 DIP.
-- Controls: radius 6; dialogs: radius 8; adjoining panels: radius 0.
+- Use a 6-DIP radius for controls and 8 DIP for dialogs and workspace panels.
 - No decorative shadows, gradients, ambient glows, spring motion or press scaling.
 - Preserve imported theme radius overrides for both controls and their template presenters.
 
@@ -57,7 +58,7 @@ Reserve indigo for primary actions, focus and meaningful active controls. Naviga
 
 ## Compatibility and ownership
 
-The default style is displayed as **Linear · Workbench / Linear · 工作台**. Its persistent identifier remains `apple`; `modern-desktop` and `neumorphic` continue to normalize to that key. Do not migrate project files or add an unnecessary theme identifier.
+The default style is displayed as **shadcn · Workbench / shadcn · 工作台**. Its persistent identifier is `apple`. The `modern-desktop` and `neumorphic` aliases continue to resolve to it.
 
 Classic Apple, Windows XP, Windows 2000 and imported themes remain independent. Apply base tokens first, then custom overrides. Remove the previous control skin before adding the next so style frames cannot leak between themes. Appearance preferences remain separate from animation data.
 

@@ -61,6 +61,10 @@ public sealed partial class App : Application
                         mainWindow.GetVisualDescendants().OfType<DualWieldView>().Single().VerifySourceInteraction();
                     if (Program.BuildPreviewSmoke) await viewModel.BuildPreviewAsync();
                     else if (Program.PreviewSmokePath is { } castPath) await viewModel.Preview.LoadAsync(castPath);
+                    if (viewModel.IsDualPage)
+                        mainWindow.GetVisualDescendants().OfType<DualWieldView>().Single().VerifyCameraModeInteraction();
+                    if (Program.ZoomOutPreviewForRender && viewModel.Preview.HasScene)
+                        viewModel.Preview.Zoom(-2);
                     if (Program.FirstPersonPreviewRequested && viewModel.Preview.HasScene)
                         viewModel.Preview.ToggleFirstPerson();
                     await Task.Delay(500);

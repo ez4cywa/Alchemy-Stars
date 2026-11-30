@@ -696,7 +696,7 @@
       <Setter Property="IconBrush" Value="{DynamicResource AlchemyCommandTextBrush}" />
     </Style>
     <Style Selector="Button.primary local|ThemedIcon.product-icon">
-      <Setter Property="IconBrush" Value="White" />
+      <Setter Property="IconBrush" Value="{DynamicResource AlchemyActionTextBrush}" />
     </Style>
     <Style Selector="Border.feature-icon">
       <Setter Property="Padding" Value="4" />
@@ -721,6 +721,7 @@
   </Application.Styles>
 
   <Application.Resources>
+    <SolidColorBrush x:Key="AlchemyActionTextBrush" Color="White" />
     <SolidColorBrush x:Key="AlchemyChipBrush" Color="#d2d2d7" />
     <SolidColorBrush x:Key="AlchemyIconBrush" Color="#0066cc" />
     <SolidColorBrush x:Key="AlchemyOnDarkMutedBrush" Color="#cccccc" />

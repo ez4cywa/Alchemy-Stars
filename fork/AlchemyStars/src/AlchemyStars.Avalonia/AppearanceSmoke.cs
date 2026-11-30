@@ -58,7 +58,7 @@ internal static class AppearanceSmoke
                 var shadow = (BoxShadows)app.Resources["AppearancePanelShadow"]!;
                 Require(shadow.Equals(BoxShadows.Parse("none")) == (style == 0), "Style switch left stale shadows.");
                 Require((bool)app.Resources["AppearanceUseClassicIcons"]! == (style == 1), "Theme icon mode did not switch.");
-                Require(app.Styles.OfType<ModernDesktopStyles>().Count() == (style == 0 ? 1 : 0), "Linear control skin leaked into another theme or was not installed.");
+                Require(app.Styles.OfType<ModernDesktopStyles>().Count() == (style == 0 ? 1 : 0), "Default control skin leaked into another theme or was not installed.");
                 var snapshot = new ApplicationPreferencesStore().Snapshot();
                 Require(snapshot.ThemeStyle == styleKey
                     && snapshot.ThemeMode == (mode == 1 ? "dark" : "light"), "Appearance selection did not survive a disk reload.");
@@ -76,7 +76,7 @@ internal static class AppearanceSmoke
                     VerifyVerticalContentAlignment(window);
                     VerifyScrubberBounds(window);
                     VerifyThemedIcons(window, style == 1, style == 2, style == 0, style == 3);
-                    if (style == 0) LinearAppearanceSmoke.Verify(window);
+                    if (style == 0) ShadcnAppearanceSmoke.Verify(window);
                     if (page == WorkspacePage.CodWeaponDb)
                         window.GetVisualDescendants().OfType<CodWeaponDbView>().Single().VerifyHeaderLayout();
                     if (page == WorkspacePage.Settings)
@@ -111,7 +111,7 @@ internal static class AppearanceSmoke
             // path used by OS light/dark notifications), without changing Windows.
             app.RequestedThemeVariant = ThemeVariant.Dark;
             await Task.Delay(80);
-            Require(((SolidColorBrush)app.Resources["AlchemySurfaceBrush"]!).Color == Color.Parse("#0f1011"), "Actual dark change did not update the Linear palette.");
+            Require(((SolidColorBrush)app.Resources["AlchemySurfaceBrush"]!).Color == Color.Parse("#18181b"), "Actual dark change did not update the shadcn palette.");
             app.RequestedThemeVariant = ThemeVariant.Light;
             await Task.Delay(80);
             Require(((SolidColorBrush)app.Resources["AlchemySurfaceBrush"]!).Color == Colors.White, "Actual light change did not update palette.");
@@ -129,7 +129,7 @@ internal static class AppearanceSmoke
             vm.ToggleLanguage();
             await CustomAppearanceSmoke.RunAsync(window, vm, directory);
             await UbuntuThemeSmoke.RunAsync(window, vm, directory);
-            Console.WriteLine("Appearance smoke passed: four live styles, custom imports, two palettes, all pages, icon catalogs, quick light/dark toggle, centered text, persistence, system delegation and language refresh.");
+            Console.WriteLine("Appearance smoke passed: four live styles, custom imports, two palettes, all pages, icon catalogs, quick light/dark toggle, title alignment, persistence, system delegation and language refresh.");
         }
         finally
         {

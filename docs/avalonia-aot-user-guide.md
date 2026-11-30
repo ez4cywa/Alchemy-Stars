@@ -68,9 +68,9 @@ Installation requires saving the current project and confirming restart after th
 
 Appearance settings are below Utilities in Settings.
 
-Settings provides **Linear · Workbench**, Classic Apple, Windows XP and Windows 2000 styles. Linear updates the original appearance with neutral surfaces, compact controls and tintable line icons. Choose light, dark or system appearance, or use the one-click light/dark switch. Appearance preferences are saved separately from animation projects.
+Settings provides **shadcn · Workbench** as the default style, alongside Classic Apple, Windows XP and Windows 2000. Choose light, dark or system appearance, or use the quick light/dark switch. Appearance preferences are saved separately from animation projects.
 
-Existing Original preferences continue to select Linear: the stored key remains `apple`, and older `modern-desktop` and `neumorphic` values still map to it. Imported version-1 themes keep their colors, radii and independent icons; `baseStyle: "apple"` now inherits the Linear controls. No JSON migration is required. Custom `radii.Button` also applies to navigation, icon, toolbar and panel-command buttons.
+Existing default-theme preferences use the stored key `apple`. Older `modern-desktop` and `neumorphic` keys map to the same theme. Version-1 packages with `baseStyle: "apple"` inherit the new control styles and apply their own colors, radii and icons.
 
 Preview.15 completely redraws Classic Apple controls and all 35 functional icons in an independent platinum-light/graphite-dark skin. Windows XP also has its own controls and 35 matching icons.
 

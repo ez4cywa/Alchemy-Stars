@@ -45,11 +45,24 @@ public partial class DualWieldView : UserControl
         VerifySourceSelection();
     }
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
+    internal void VerifyCameraModeInteraction()
+    {
+        if (!OrbitModeButton.IsEffectivelyVisible || !ViewModel.Preview.HasScene) return;
+        CameraModeButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!ViewModel.Preview.IsFirstPerson || CameraModeButton.IsChecked != true || OrbitModeButton.IsChecked != false)
+            throw new InvalidOperationException("The camera segment did not select first-person view.");
+        OrbitModeButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (ViewModel.Preview.IsFirstPerson || OrbitModeButton.IsChecked != true || CameraModeButton.IsChecked != false)
+            throw new InvalidOperationException("The orbit segment did not restore orbit view.");
+    }
+
     private void AddClick(object? sender, RoutedEventArgs e) => ViewModel.AddDualTask();
     private void PairClick(object? sender, RoutedEventArgs e) => ViewModel.PairDualTasks();
     private void RemoveClick(object? sender, RoutedEventArgs e) => ViewModel.RemoveDualTask();
     private async void PreviewClick(object? sender, RoutedEventArgs e) => await ViewModel.ProcessDualAsync(true);
     private async void ExportClick(object? sender, RoutedEventArgs e) => await ViewModel.ProcessDualAsync(false);
+    private void OrbitViewClick(object? sender, RoutedEventArgs e) => ViewModel.Preview.SetFirstPerson(false);
+    private void CameraViewClick(object? sender, RoutedEventArgs e) => ViewModel.Preview.SetFirstPerson(true);
     private async void ExportAllClick(object? sender, RoutedEventArgs e) => await ViewModel.ProcessDualAsync(false, true);
     private async void FolderClick(object? sender, RoutedEventArgs e) => await ViewModel.SetDualOutputAsync();
     private async void AllFolderClick(object? sender, RoutedEventArgs e) => await ViewModel.SetDualOutputAsync(true);

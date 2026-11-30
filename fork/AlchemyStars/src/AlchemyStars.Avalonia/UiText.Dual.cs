@@ -11,6 +11,10 @@ public sealed partial class UiText
     public string DualBranchRight => L("右武器分支骨骼（留空自动识别）", "Right weapon branch (blank: auto)");
     public string DualCombinedHelp => L("按骨骼分支和蒙皮权重拆分左右几何，再分别合成。无法自动识别时请指定分支；跨侧蒙皮或连接面需先在建模软件中修正。", "Split geometry by bone branches and skin weights before composing. Specify branches if detection is ambiguous. Cross-side weights/faces require correction in your modeling tool.");
     public string DualTasks => L("任务", "Tasks");
+    public string DualBuildPreview => L("生成预览", "Build preview");
+    public string DualOrbitView => L("透视", "Orbit");
+    public string DualCameraView => L("相机", "Camera");
+    public string DualTaskDetails => L("任务说明", "Task details");
     public string DualSources => L("动画来源", "Animation sources");
     public string DualMounts => L("武器挂点", "Weapon mounts");
     public string DualBatch => L("批量操作", "Batch actions");

@@ -15,7 +15,7 @@
     WindowStartupLocation="CenterScreen"
     ExtendClientAreaToDecorationsHint="True"
     WindowDecorations="BorderOnly"
-    ExtendClientAreaTitleBarHeightHint="88"
+    ExtendClientAreaTitleBarHeightHint="96"
     AutomationProperties.Name="{Binding WindowTitle}">
 
   <Window.Styles>
@@ -25,7 +25,7 @@
     <Style Selector="Expander.accessible-IkControls /template/ ToggleButton#ExpanderHeader"><Setter Property="AutomationProperties.Name" Value="{Binding Text.IkControls}" /></Style>
   </Window.Styles>
   <Grid>
-  <Grid x:Name="ShellGrid" ColumnDefinitions="172,*" RowDefinitions="88,*,24" IsEnabled="{Binding CanInteract}">
+  <Grid x:Name="ShellGrid" ColumnDefinitions="172,*" RowDefinitions="96,*,24" IsEnabled="{Binding CanInteract}">
     <Border Grid.Row="1" Background="{DynamicResource AlchemySidebarBrush}" BorderBrush="{DynamicResource AlchemyBorderBrush}" BorderThickness="0,0,1,0">
       <Grid RowDefinitions="Auto,*,Auto" Margin="5,0">
         <StackPanel Spacing="4">
@@ -51,21 +51,44 @@
             <Button x:Name="CodDbNavigation" Classes="activity" Click="CodWeaponDbPageClick" ToolTip.Tip="{Binding Text.CodDbNavigation}" AutomationProperties.Name="{Binding Text.CodDbNavigation}" AutomationProperties.AcceleratorKey="Ctrl+6" Classes.selected="{Binding IsCodWeaponDbPage}"><StackPanel Orientation="Horizontal"><local:ThemedIcon Classes="product-icon" Glyph="cod-weapon-database" IsHitTestVisible="False" /><TextBlock Classes="navigation-label" Text="{Binding Text.CodDbNavigation}" /></StackPanel></Button>
           </StackPanel>
         </StackPanel>
+        <Button Grid.Row="2" Classes="activity workbench-only" Classes.selected="{Binding IsSettingsPage}"
+                Margin="0,0,0,8" Click="SettingsPageClick" ToolTip.Tip="{Binding Text.Settings}" AutomationProperties.Name="{Binding Text.Settings}">
+          <StackPanel Orientation="Horizontal">
+            <local:ThemedIcon Classes="product-icon" Glyph="output-settings" IsHitTestVisible="False" />
+            <TextBlock Classes="navigation-label" Text="{Binding Text.Settings}" />
+          </StackPanel>
+        </Button>
       </Grid>
     </Border>
     <!-- Context command bar. -->
     <Border Classes="command-bar" PointerPressed="TitleBarPointerPressed" Grid.ColumnSpan="2" Background="{DynamicResource AlchemyCommandBarBrush}" BorderBrush="{DynamicResource AlchemyBorderBrush}" BorderThickness="0,0,0,1">
-      <Grid>
-      <Grid RowDefinitions="44,44" ColumnDefinitions="*,Auto,192">
-        <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="command-toolbar-surface" IsHitTestVisible="False" />
-        <Grid Grid.Row="1" ColumnDefinitions="26,*" Margin="18,0,16,0" VerticalAlignment="Center">
+      <Grid RowDefinitions="44,52">
+        <Border Classes="workbench-only workbench-caption" IsHitTestVisible="False" />
+        <local:AppIcon x:Name="CaptionGlyph" Classes="workbench-only" Kind="product-mark" Margin="14,0,0,0"
+                       HorizontalAlignment="Left" Foreground="{DynamicResource AlchemyCommandTextBrush}" />
+        <TextBlock x:Name="ProductTitle" Text="{Binding Text.ProductName}"
+                   Classes="command-text product-title" FontSize="13" FontWeight="SemiBold" IsHitTestVisible="False" />
+        <Border Grid.Row="1" Classes="command-toolbar-surface" IsHitTestVisible="False" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+        <Grid Classes="previous-shell-only" ColumnDefinitions="26,*" Margin="18,0,16,0" VerticalAlignment="Center">
           <Image Source="avares://AlchemyStars.Avalonia/Assets/AlchemyStarsIcon.png" Width="22" Height="22" Stretch="Uniform" AutomationProperties.Name="{Binding Text.ProductName}" />
           <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Spacing="1">
             <TextBlock Text="{Binding CurrentPageTitle}" Classes="command-text page-command-text" FontSize="13" FontWeight="SemiBold" />
             <TextBlock Text="{Binding CurrentProjectLabel}" Classes="muted command-text page-command-text" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentProjectLabel}" />
           </StackPanel>
         </Grid>
-        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,12,0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" IsVisible="{Binding !IsModelMergerPage}">
+        <Grid Classes="workbench-only" ColumnDefinitions="Auto,*" Margin="16,0,8,0" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Classes="command-text muted workbench-wide" Text="{Binding Text.Workspace}" />
+            <local:AppIcon Classes="workbench-wide" Kind="chevron-right" Width="12" Height="12" />
+            <TextBlock Classes="command-text" Text="{Binding CurrentPageTitle}" FontWeight="SemiBold"
+                       MaxWidth="148" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentPageTitle}" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Classes="command-text muted workbench-wide" Text="{Binding ProjectDisplayName}"
+                     TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     ToolTip.Tip="{Binding CurrentProjectLabel}" />
+        </Grid>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding !IsModelMergerPage}">
           <Button Classes="toolbar" Click="NewProjectClick" ToolTip.Tip="{Binding Text.NewProjectShortcut}" AutomationProperties.Name="{Binding Text.NewProject}">
             <local:ThemedIcon Classes="product-icon" Glyph="project-workspace" IsHitTestVisible="False" Width="24" Height="24" />
           </Button>
@@ -79,18 +102,28 @@
             <local:ThemedIcon Classes="product-icon" Glyph="save-as" IsHitTestVisible="False" Width="24" Height="24" />
           </Button>
           <Border Width="1" Height="28" Background="{DynamicResource AlchemyBorderBrush}" Margin="6,0" />
+          <Panel Classes="workbench-only" IsEnabled="{Binding HasSelectedDual}">
+            <Button Classes="secondary" IsVisible="{Binding IsDualPage}" Click="BuildPreviewClick"
+                    AutomationProperties.Name="{Binding Text.DualBuildPreview}" ToolTip.Tip="{Binding Text.BuildPreview}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <local:ThemedIcon Glyph="cast-preview" Width="16" Height="16" IsHitTestVisible="False" />
+                <TextBlock Classes="workbench-wide" Text="{Binding Text.DualBuildPreview}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Panel>
           <Button x:Name="ExportSelectedAnimationButton" Classes="secondary" Click="ExportSelectedAnimationClick"
               IsVisible="{Binding IsAnimationsPage}" IsEnabled="{Binding CanExportSelectedAnimation}"
               Content="{Binding Text.ExportSelectedAnimation}" ToolTip.Tip="{Binding Text.ExportSelectedAnimationShortcut}"
               AutomationProperties.Name="{Binding Text.ExportSelectedAnimation}" AutomationProperties.AcceleratorKey="Ctrl+Shift+E" />
-          <Button Classes="primary" Click="ExportClick" MinWidth="112" IsEnabled="{Binding !IsBusy}" AutomationProperties.Name="{Binding CurrentExportLabel}" ToolTip.Tip="Ctrl+E">
+          <Button x:Name="MainExportButton" Classes="primary" Click="ExportClick" MinWidth="112" IsEnabled="{Binding !IsBusy}" AutomationProperties.Name="{Binding CurrentExportLabel}" ToolTip.Tip="Ctrl+E">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <local:ThemedIcon Classes="product-icon" Glyph="export-animation" IsHitTestVisible="False" Width="18" Height="18" />
               <TextBlock Classes="command-action-text" Text="{Binding CurrentExportLabel}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+        </Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
           <Button x:Name="AppMenuButton" Classes="window-control" AutomationProperties.Name="{Binding Text.AppMenu}" ToolTip.Tip="{Binding Text.AppMenu}">
             <local:ThemedIcon Classes="product-icon" Glyph="output-settings" IsHitTestVisible="False" Width="16" Height="16" />
             <Button.Flyout>
@@ -102,10 +135,8 @@
           </Button>
           <Button Classes="window-control" Click="WindowMinimizeClick" ToolTip.Tip="{Binding Text.WindowMinimize}" AutomationProperties.Name="{Binding Text.WindowMinimize}"><local:AppIcon Kind="window-minimize" /></Button>
           <Button Classes="window-control" Click="WindowZoomClick" ToolTip.Tip="{Binding Text.WindowZoom}" AutomationProperties.Name="{Binding Text.WindowZoom}"><local:AppIcon x:Name="WindowZoomIcon" Kind="window-maximize" /></Button>
-          <Button Classes="window-control window-close" Click="WindowCloseClick" ToolTip.Tip="{Binding Text.WindowClose}" AutomationProperties.Name="{Binding Text.WindowClose}"><local:AppIcon Kind="window-close" /></Button>
+          <Button x:Name="CloseCaptionButton" Classes="window-control window-close" Click="WindowCloseClick" ToolTip.Tip="{Binding Text.WindowClose}" AutomationProperties.Name="{Binding Text.WindowClose}"><local:AppIcon Kind="window-close" /></Button>
         </StackPanel>
-      </Grid>
-      <TextBlock x:Name="ProductTitle" Text="{Binding Text.ProductName}" Classes="command-text" FontSize="13" FontWeight="SemiBold" Height="44" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" />
       </Grid>
     </Border>
 

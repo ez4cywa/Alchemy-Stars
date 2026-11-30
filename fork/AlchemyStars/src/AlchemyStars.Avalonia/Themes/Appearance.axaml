@@ -54,13 +54,13 @@
   </Style>
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource AlchemyActionBrush}" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyActionTextBrush}" />
   </Style>
   <Style Selector="Button.primary:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AlchemyActionBrush}" />
   </Style>
   <Style Selector="TextBlock.command-action-text">
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyActionTextBrush}" />
   </Style>
   <!-- Tooltips own their surface and ink; toolbar foreground must not leak into popups. -->
   <Style Selector="ToolTip">

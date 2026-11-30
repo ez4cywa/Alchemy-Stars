@@ -70,9 +70,9 @@ Ubuntu GTK/Yaru 主题：分别导入 `Samples/Ubuntu-Yaru/theme.json` 和 `Samp
 
 外观相关设置位于“设置”的“实用功能”下方。
 
-“设置”中的外观区域提供 **Linear · 工作台**、经典 Apple、Windows XP 和 Windows 2000 风格。Linear 将原版外观调整为中性工作面、紧凑控件和可着色线性图标。可选择浅色、深色或跟随系统，也可点击明暗切换按钮直接切换；外观选择自动保存，不修改工程文件。
+“设置”的默认外观为 **shadcn · 工作台**，并提供经典 Apple、Windows XP 和 Windows 2000 样式。可选择浅色、深色或跟随系统，也可用明暗按钮快速切换。外观偏好独立于工程文件保存。
 
-旧版“原版”偏好继续选中 Linear：保存的内部键仍是 `apple`，更早的 `modern-desktop`、`neumorphic` 值也继续映射到它。已导入的 version 1 主题保留配色、圆角和独立图标；`baseStyle: "apple"` 现在沿用 Linear 控件，无需修改 JSON。自定义 `radii.Button` 同时作用于导航、图标、工具栏与面板命令按钮。
+原有默认外观偏好沿用内部键 `apple`，早期的 `modern-desktop`、`neumorphic` 仍映射到同一主题。使用 `baseStyle: "apple"` 的 version 1 外观包继承新版控件，并应用包内自己的配色、圆角和图标。
 
 preview.15 完整重绘经典 Apple 的控件与 35 个功能图标，采用独立铂金浅色／石墨深色外观；Windows XP 也提供独立控件及 35 个配套图标。
 

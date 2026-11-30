@@ -4,7 +4,7 @@
 
 > **1.4.0 stable** brings the preview.36 Avalonia workbench to .NET 11 GA and supports MW4 Kilo5 dual-wield reloads. The Windows x64 Native AOT package runs without a separate .NET installation.
 
-The Linear workbench, integrated app menu and ModelMergerGUI 2.5.0 tools carry forward from preview.36. [Design contract](DESIGN.md) · [Model merger guide](docs/model-merger.zh-CN.md)
+The default Avalonia theme uses a shadcn-inspired zinc palette, neutral controls and a clearer dual-wield workspace. [Download the 1.4.0 shadcn build](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [Design contract](DESIGN.md)
 
 [1.4.0 release notes](docs/releases/1.4.0.zh-CN.md) · [Quick guide](docs/avalonia-aot-user-guide.md) · [Engineering workflow](docs/engineering-workflow.zh-CN.md)
 
@@ -14,11 +14,11 @@ Alchemy Stars (炼金之星) edits and exports first-person CAST animations on W
 
 The maintained source lives in `fork/AlchemyStars` and pins the matching RedFox revision to keep builds reproducible. The earlier standalone rewrite remains preserved on the `independent-rewrite-v1` branch and is no longer the active implementation.
 
-## Linear workbench preview
+## shadcn workbench
 
-Actual Native AOT window with a loaded Hawk CAST, in English/light mode. The [Chinese/dark screenshot](docs/images/linear-workbench-dark.zh-CN.png) shows the same workspace; both are application captures, not mockups. The stable WPF release retains its original interface.
+The Windows x64 application showing the Kilo5 dual-wield project in English. The [Chinese screenshot](docs/images/shadcn-workbench-light.zh-CN.png) shows the same workspace.
 
-![Linear workbench with asset library, CAST viewport, layer tracks and inspector](docs/images/linear-workbench-light.en-US.png)
+![shadcn workbench with the Kilo5 dual-wield task, CAST viewport and inspector](docs/images/shadcn-workbench-light.en-US.png)
 
 ## Improvements over upstream Alchemist
 
@@ -52,8 +52,8 @@ Alchemy Stars keeps the upstream animation-layer concepts intact. Attribution an
 - Offers Follow System, Simplified Chinese, and English interface modes.
 - Keeps all completion, warning, and error dialogs centered over the application; long diagnostics are scrollable and copyable.
 - Uses a redesigned alchemy-flask-and-star application icon and function-specific toolbar icons.
-- The Avalonia preview adapts Beutl's editor hierarchy into a functional asset-library / composition / layer-track / inspector workspace. AtomBox informs the restrained form spacing and list treatment without adding either project's UI dependencies.
-- The development branch offers **Linear · Workbench** with neutral surfaces, compact controls and tintable line icons, while preserving Classic Apple, Windows XP, Windows 2000 and imported appearance packs.
+- The Avalonia editor keeps the asset library, composition viewport, layer tracks and inspector together in one workspace.
+- **shadcn · Workbench** is the default appearance. Settings also offers Classic Apple, Windows XP, Windows 2000 and imported appearance packs.
 - CAST preview uses Avalonia's GPU-backed Skia custom rendering for smooth skinned shading, and includes a fixed first-person camera with a 90° horizontal FOV and Maya transform `T(0,0,0)`, `R(90°,0°,-90°)`, alongside the existing orbit view. Preview-only whole-scene fitting keeps weapons fully framed without altering CAST data.
 - Layer-track bars read each CAST source in the background and scale their width to its true frame count; configured positive or negative offsets move the bar on the shared frame range. Frame-count text and localized accessible names keep duration understandable without relying on length or color alone.
 - Merged skinned meshes write Dual Quaternion (`quaternion`) as their CAST skinning method, and the bundled Maya importer also uses DQS when an older CAST has no explicit method.

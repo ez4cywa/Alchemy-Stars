@@ -114,7 +114,12 @@ public sealed class CastPreviewViewModel : INotifyPropertyChanged, IDisposable
     public void Step(int delta) { Pause(); Frame = Math.Clamp(Math.Floor(Frame) + delta, 0, LastFrame); }
     public void Fit() => SetCamera(PreviewCamera.Default);
     public void FitAll() => SetCamera(PreviewCamera.Default with { AllGeometry = true, Zoom = 1 });
-    public void ToggleFirstPerson() => SetCamera(IsFirstPerson ? PreviewCamera.Default : PreviewCamera.FirstPerson);
+    public void ToggleFirstPerson() => SetFirstPerson(!IsFirstPerson);
+    internal void SetFirstPerson(bool enabled)
+    {
+        if (enabled != IsFirstPerson)
+            SetCamera(enabled ? PreviewCamera.FirstPerson : PreviewCamera.Default);
+    }
     public void Orbit(double x, double y)
     {
         if (IsFirstPerson) return;

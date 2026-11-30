@@ -169,16 +169,27 @@ public sealed partial class MainWindow : Window
 
     internal void VerifyToolbarLayout()
     {
+        UpdateLayout();
         var titleOrigin = ProductTitle.TranslatePoint(default, this)
             ?? throw new InvalidOperationException("Product title is not attached.");
         var shellOrigin = ShellGrid.TranslatePoint(default, this)
             ?? throw new InvalidOperationException("The workspace shell is not attached.");
         var shellCenter = shellOrigin.X + ShellGrid.Bounds.Width / 2;
+        var expectedTitleX = CaptionGlyph.IsEffectivelyVisible
+            ? shellOrigin.X + 42
+            : shellCenter - ProductTitle.Bounds.Width / 2;
         if (ProductTitle.Text != ViewModel.Text.ProductName || titleOrigin.Y > 16
-            || Math.Abs(titleOrigin.X + ProductTitle.Bounds.Width / 2 - shellCenter) > 1)
+            || Math.Abs(titleOrigin.X - expectedTitleX) > 1)
             throw new InvalidOperationException(
-                $"Product title must stay centered at the top of the window: text='{ProductTitle.Text}', " +
+                $"Product title is misplaced: text='{ProductTitle.Text}', " +
                 $"expected='{ViewModel.Text.ProductName}', origin={titleOrigin}, size={ProductTitle.Bounds.Size}, shell={ShellGrid.Bounds}.");
+        foreach (var button in new[] { CloseCaptionButton, MainExportButton })
+        {
+            if (!button.IsEffectivelyVisible) continue;
+            var right = button.TranslatePoint(new Point(button.Bounds.Width, 0), this)?.X;
+            if (right is null || right > ClientSize.Width + 1)
+                throw new InvalidOperationException($"The command '{button.Name}' exceeds the window width: {right} > {ClientSize.Width}.");
+        }
         var buttons = this.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("toolbar")).ToArray();
         if (buttons.Length != 4) throw new InvalidOperationException("The project toolbar must expose four commands.");
         foreach (var button in buttons)

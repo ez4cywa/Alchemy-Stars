@@ -1,4 +1,11 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:AlchemyStars.Avalonia">
+  <Style Selector=":is(Control).workbench-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="TextBlock.product-title">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
   <Style Selector="GridSplitter.column-divider">
     <Setter Property="Template"><ControlTemplate><Grid Background="Transparent"><Border Name="Divider" Width="1" HorizontalAlignment="Center" Background="{DynamicResource AlchemyBorderBrush}" /></Grid></ControlTemplate></Setter>
   </Style>

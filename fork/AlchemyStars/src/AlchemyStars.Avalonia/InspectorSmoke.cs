@@ -24,6 +24,7 @@ internal static class InspectorSmoke
         var layer = vm.SelectedLayer!;
         var part = vm.SelectedPart!;
         var dual = vm.SelectedDual!;
+        dual.OutputFolder = @"C:\Exports\Projects\Preview\Dual\Kilo5\output";
         layer.Offset = -15;
         layer.Type = AnimationLayerKind.GesturePose;
         part.Type = ModelPartKind.Weapon;
@@ -88,7 +89,7 @@ internal static class InspectorSmoke
     private static async Task VerifyPathFieldsAsync(MainWindow window, MainWindowViewModel vm)
     {
         var fields = window.GetVisualDescendants().OfType<Panel>().Where(panel => panel.Classes.Contains("path-field")).ToArray();
-        Require(fields.Length == 6, $"Expected six inspector path fields, found {fields.Length}.");
+        Require(fields.Length == 7, $"Expected seven inspector path fields, found {fields.Length}.");
         var checkedFocus = 0;
         foreach (var field in fields)
         {
@@ -101,8 +102,9 @@ internal static class InspectorSmoke
             var source = display.Text;
             // The output folder field previews the effective directory (unified override or source-folder default)
             // while it is unfocused, so compare against that computed value instead of the raw field text.
-            var isOutput = label == vm.Text.OutputFolder;
-            var expectedText = isOutput ? vm.SelectedOutputDirectory : box.Text;
+            var isDual = field.GetVisualAncestors().OfType<DualWieldView>().Any();
+            if (isDual) vm.SelectPage(WorkspacePage.DualAnimations);
+            var expectedText = !isDual && label == vm.Text.OutputFolder ? vm.SelectedOutputDirectory : box.Text;
             Require(source == expectedText, $"Path field {label} overlay drifted from the field value.");
             if (!field.IsEffectivelyVisible) continue;
             Require(display.IsEffectivelyVisible && Math.Abs(presenter.Opacity) < 0.01,
@@ -122,7 +124,7 @@ internal static class InspectorSmoke
                 $"Path field {label} must restore the trimmed overlay once focus leaves.");
             checkedFocus++;
         }
-        Require(checkedFocus >= 5, $"Only {checkedFocus} inspector path fields were reachable for the focus round-trip.");
+        Require(checkedFocus >= 6, $"Only {checkedFocus} inspector path fields were reachable for the focus round-trip.");
         Console.WriteLine($"Inspector path fields: {fields.Length} middle-trimmed overlays, {checkedFocus} focus round-trips, editable text and drag/drop targets preserved PASS");
     }
 

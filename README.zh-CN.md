@@ -4,7 +4,7 @@
 
 > **1.4.0 正式版** 从 preview36 升级至正式 .NET 11，支持 MW4 Kilo5 双持换弹。Windows x64 Native AOT 便携包解压即可运行，无需另装 .NET。
 
-延续 preview36 的 Linear 工作台、应用菜单和模型合并 2.5.0 功能。[设计约定](DESIGN.md) · [模型合并指南](docs/model-merger.zh-CN.md)
+Avalonia 默认主题采用 shadcn 风格的锌灰配色，统一常用控件和双持工作区。[下载 1.4.0 shadcn 界面版](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [设计约定](DESIGN.md)
 
 [1.4.0 更新日志](docs/releases/1.4.0.zh-CN.md) · [快速指南](docs/avalonia-aot-user-guide.zh-CN.md) · [工程工作流](docs/engineering-workflow.zh-CN.md)
 
@@ -14,11 +14,11 @@ Alchemy Stars 是面向 Windows 的第一人称 CAST 动画编辑与导出工具
 
 主源码位于 `fork/AlchemyStars`，固定使用与原项目同期的 RedFox 提交，避免上游变动破坏构建。先前的独立重写已保存在 Git 分支 `independent-rewrite-v1`，不再是当前实现。
 
-## Linear 工作台预览
+## shadcn 工作台
 
-下图为加载 Hawk CAST 的原生程序中文深色窗口；另见[英文浅色截图](docs/images/linear-workbench-light.en-US.png)。两者均为软件实际渲染，不是设计示意图。稳定 WPF 版保留原有界面。
+下图为原生程序载入 Kilo5 双持项目后的实际中文界面。另见同一工作区的[英文截图](docs/images/shadcn-workbench-light.en-US.png)。
 
-![Linear 工作台：资源库、CAST 预览、动画层轨道与属性检查器](docs/images/linear-workbench-dark.zh-CN.png)
+![shadcn 工作台，显示 Kilo5 双持任务、CAST 视口和属性检查器](docs/images/shadcn-workbench-light.zh-CN.png)
 
 ## 相比原版 Alchemist 的改进
 
@@ -59,7 +59,7 @@ Alchemy Stars 保留原版批处理、动画层、IK 与 RedFox 转换管线，�
 - 设置窗口按“输出 / IK 骨骼”重新分区，在最小窗口尺寸下仍可滚动使用；语言与 About 固定在受保护的右侧区域，不再被工具栏遮挡。
 - 使用“炼金术瓶 + 星芒”主题的新应用图标。
 - Avalonia 预览界面把 Beutl 的编辑器层级改造为可实际操作的“资源库 / 合成工作区 / 动画层轨道 / 属性检查器”；表单间距和列表细节参考 AtomBox，但不引入两个项目的 UI 依赖。
-- 开发版提供 **Linear · 工作台**：中性工作面、紧凑控件和可着色线性图标，同时保留经典 Apple、Windows XP、Windows 2000 与已导入的外观包。
+- 默认外观为 **shadcn · 工作台**。设置中还可选择经典 Apple、Windows XP、Windows 2000 和导入的外观包。
 - CAST 预览通过 Avalonia 的 GPU 加速 Skia 自定义绘制实现平滑蒙皮着色，并在原有环绕视角之外提供固定第一人称摄像机：水平 FOV 90°，Maya 变换为 `T(0,0,0)`、`R(90°,0°,-90°)`。仅用于预览的整体取景会保持武器完整显示，不会修改 CAST 数据。
 - 动画层轨道会在后台读取每个 CAST 的真实帧数，并按时长显示不同宽度；正、负帧偏移会改变条状物在共同帧范围内的起点。帧数文字和本地化无障碍名称让用户不必只依赖长度或颜色判断。
 - 合并后的有权重网格会在 CAST 中明确写入双四元数（`quaternion`）蒙皮方法；较旧 CAST 未指定蒙皮方法时，随附的 Maya 导入器也默认使用 DQS。

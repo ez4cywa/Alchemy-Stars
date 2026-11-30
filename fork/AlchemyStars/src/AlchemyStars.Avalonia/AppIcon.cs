@@ -33,6 +33,7 @@ public sealed class AppIcon : Control
 
     private static readonly IReadOnlyDictionary<string, Geometry> Symbols = new Dictionary<string, string>
     {
+        ["product-mark"] = "M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
         ["animation-library"] = "M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3Z M7 3V21 M17 3V21 M3 8H7 M3 16H7 M17 8H21 M17 16H21 M10 9L14 12L10 15Z",
         ["model-parts"] = "M12 3L22 8L12 13L2 8Z M3 12L12 17L21 12 M3 16L12 21L21 16",
         ["dual-wield"] = "M6 3V8L10 12V21 M18 3V8L14 12V21 M3 3H9 M15 3H21 M7 21H17",

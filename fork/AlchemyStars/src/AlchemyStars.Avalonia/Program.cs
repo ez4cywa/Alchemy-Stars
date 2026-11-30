@@ -11,6 +11,7 @@ internal static class Program
     internal static bool CustomAppearanceSmokeRequested { get; private set; }
     internal static bool AppearanceSamplesSmokeRequested { get; private set; }
     internal static string? RenderSmokePath { get; private set; }
+    internal static bool ZoomOutPreviewForRender { get; private set; }
     internal static bool UbuntuThemeSmokeRequested { get; private set; }
     internal static PixelSize? RenderSmokeSize { get; private set; }
     internal static WorkspacePage? RenderSmokePage { get; private set; }
@@ -94,6 +95,7 @@ internal static class Program
             return SelfTest.RunProject(args.Skip(projectArgumentIndex + 1).ToArray());
 
         var renderPath = GetOption(args, "--render-smoke");
+        ZoomOutPreviewForRender = renderPath is not null && args.Contains("--preview-zoom-out", StringComparer.OrdinalIgnoreCase);
         UbuntuThemeSmokeRequested = args.Contains("--ubuntu-theme-smoke", StringComparer.OrdinalIgnoreCase);
         DesktopSmokeRequested = args.Contains("--desktop-smoke", StringComparer.OrdinalIgnoreCase);
         AppearanceSmokeRequested = args.Contains("--appearance-smoke", StringComparer.OrdinalIgnoreCase);

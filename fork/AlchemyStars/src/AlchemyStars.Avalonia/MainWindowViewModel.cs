@@ -132,6 +132,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     public string RuntimeDescription => $"{System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription} · {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}";
     public string ProjectRepositoryDisplayName => "github.com/ez4cywa/Alchemy-Stars";
     public string CurrentProjectLabel => string.IsNullOrWhiteSpace(CurrentProjectPath) ? Text.Untitled : CurrentProjectPath;
+    public string ProjectDisplayName => string.IsNullOrEmpty(CurrentProjectPath) ? Text.Untitled : Path.GetFileNameWithoutExtension(CurrentProjectPath);
     public string CurrentPageTitle => SelectedPage switch
     {
         WorkspacePage.ModelParts => Text.ModelParts,
@@ -147,7 +148,18 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     public string LanguageButtonAccessibleName => IsChinese ? Text.SwitchToEnglish : Text.SwitchToChinese;
     public bool IsChinese => ResolveChinese(languageMode);
     public string LanguageMode => languageMode;
-    public string? CurrentProjectPath { get => currentProjectPath; private set { currentProjectPath = value; OnPropertyChanged(); OnPropertyChanged(nameof(CurrentProjectLabel)); OnPropertyChanged(nameof(WindowTitle)); } }
+    public string? CurrentProjectPath
+    {
+        get => currentProjectPath;
+        private set
+        {
+            currentProjectPath = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentProjectLabel));
+            OnPropertyChanged(nameof(ProjectDisplayName));
+            OnPropertyChanged(nameof(WindowTitle));
+        }
+    }
     public WorkspaceAnimation? SelectedAnimation
     {
         get => selectedAnimation;
@@ -915,6 +927,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         RefreshOutputDirectorySettings();
         RaiseUpdateState();
         OnPropertyChanged(nameof(CurrentProjectLabel));
+        OnPropertyChanged(nameof(ProjectDisplayName));
         OnPropertyChanged(nameof(WindowTitle));
         RaisePartClassificationState();
         RaisePageState();

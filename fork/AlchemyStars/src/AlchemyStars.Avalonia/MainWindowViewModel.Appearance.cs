@@ -159,7 +159,7 @@ public sealed partial class UiText
     public string ThemeMode => L("明暗模式", "Color mode");
     public string[] ThemeStyles =>
     [
-        L("Linear · 工作台", "Linear · Workbench"),
+        L("shadcn · 工作台", "shadcn · Workbench"),
         L("经典 Apple", "Classic Apple"),
         L("Windows XP · 经典蓝", "Windows XP · Luna"),
         L("Windows 2000 · 经典桌面", "Windows 2000 · Classic desktop"),

@@ -6,6 +6,30 @@
   <Style Selector="MenuItem, ToolTip">
     <Setter Property="FontFamily" Value="Inter, Segoe UI, Microsoft YaHei UI, sans-serif" />
   </Style>
+  <Style Selector=":is(Control).workbench-only">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector=":is(Control).previous-shell-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Window.compact :is(Control).workbench-wide">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="TextBlock.product-title">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="42,0,0,0" />
+  </Style>
+  <Style Selector="Border.workbench-caption">
+    <Setter Property="Background" Value="{DynamicResource AlchemySidebarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Button.section-toggle /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.section-toggle:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyHoverBrush}" />
+  </Style>
   <Style Selector="Button.activity, Button.icon, Button.toolbar, Button.panel-command, Button.section-toggle">
     <Setter Property="CornerRadius" Value="{DynamicResource AppearanceButtonRadius}" />
   </Style>
@@ -19,6 +43,7 @@
   </Style>
   <Style Selector="Button.activity.selected TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource AlchemyNavigationSelectedTextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button, ComboBox, TextBox">
     <Setter Property="FontSize" Value="13" />
@@ -36,11 +61,32 @@
     <Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Padding" Value="14,0" />
   </Style>
+  <Style Selector="Button.primary /template/ ContentPresenter, Button.primary:pointerover /template/ ContentPresenter, Button.primary:pressed /template/ ContentPresenter, Button.primary:disabled /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyActionTextBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyActionPressedBrush}" />
+  </Style>
+  <Style Selector="Button.primary:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyActionTextBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
   <Style Selector="Button.secondary /template/ ContentPresenter, Button.icon /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AlchemyControlBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AlchemyBorderStrongBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
     <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.secondary:pointerover /template/ ContentPresenter, Button.icon:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyHoverBrush}" />
+  </Style>
+  <Style Selector="Button.secondary:pressed /template/ ContentPresenter, Button.icon:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyPressedBrush}" />
+  </Style>
+  <Style Selector="Button.secondary:focus-visible /template/ ContentPresenter, Button.icon:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyFocusBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
   <Style Selector="Button.toolbar, Button.panel-command">
     <Setter Property="Background" Value="Transparent" />
@@ -57,6 +103,12 @@
   <Style Selector="Border.dock-header">
     <Setter Property="Background" Value="{DynamicResource AlchemyHeaderBrush}" />
     <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="Border.workspace-panel, Border.composition-canvas">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource AlchemySurfaceBrush}" />
+    <Setter Property="Margin" Value="2,8" />
   </Style>
   <Style Selector="TextBlock.dock-title">
     <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="FontSize" Value="13" />
@@ -119,8 +171,8 @@
           <Border Name="CheckFocus" Grid.ColumnSpan="3" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent" />
           <Border Name="CheckIndicator" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource AlchemyBorderStrongBrush}" Background="{DynamicResource AlchemyControlBrush}">
             <Grid>
-              <Path Name="CheckMark" Data="M3 8L6 11L12 4" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
-              <Border Name="MixedMark" Width="9" Height="2" CornerRadius="1" Background="White" VerticalAlignment="Center" HorizontalAlignment="Center" Opacity="0" />
+              <Path Name="CheckMark" Data="M3 8L6 11L12 4" Stroke="{DynamicResource AlchemyActionTextBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+              <Border Name="MixedMark" Width="9" Height="2" CornerRadius="1" Background="{DynamicResource AlchemyActionTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Opacity="0" />
             </Grid>
           </Border>
           <ContentPresenter Name="PART_ContentPresenter" Grid.Column="2" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" RecognizesAccessKey="True" VerticalAlignment="Center" HorizontalAlignment="Stretch" />
@@ -135,6 +187,13 @@
   <Style Selector="ToggleButton.dual-export-switch:checked /template/ Border#SwitchTrack">
     <Setter Property="Background" Value="{DynamicResource AlchemyActionBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AlchemyActionBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.dual-export-switch:checked /template/ Ellipse#SwitchThumb">
+    <Setter Property="Fill" Value="{DynamicResource AlchemyActionTextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.dual-export-switch:focus-visible /template/ Border#SwitchTrack">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyFocusBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
   <Style Selector="CheckBox:checked /template/ Path#CheckMark"><Setter Property="Opacity" Value="1" /></Style>
   <Style Selector="CheckBox:indeterminate /template/ Border#MixedMark"><Setter Property="Opacity" Value="1" /></Style>
@@ -161,7 +220,7 @@
     <Setter Property="Background" Value="{DynamicResource AlchemyPressedBrush}" />
   </Style>
   <Style Selector="Expander.property-group /template/ ToggleButton">
-    <Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
+    <Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
   </Style>
   <Style Selector="TextBox /template/ Border#PART_BorderElement, ComboBox /template/ Border#Background">
     <Setter Property="Background" Value="{DynamicResource AlchemyControlBrush}" />
@@ -169,6 +228,66 @@
   <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement, ComboBox:disabled /template/ Border#Background">
     <Setter Property="Background" Value="{DynamicResource AlchemySubtleSurfaceBrush}" />
   </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Background, TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyFocusBrush}" />
+  </Style>
+  <Style Selector="ComboBox:focus-within /template/ Border#Background, TextBox:focus-within /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyFocusBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyMutedTextBrush}" />
+  </Style>
+  <Style Selector="ComboBox /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource AlchemySurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource AppearanceButtonRadius}" />
+  </Style>
+  <Style Selector="ComboBoxItem, MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource AppearanceButtonRadius}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyHoverBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter, ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemySelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
+  </Style>
+  <Style Selector="Border.view-mode-group">
+    <Setter Property="Background" Value="{DynamicResource AlchemySubtleSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource AppearanceButtonRadius}" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <Style Selector="RadioButton.view-mode">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyMutedTextBrush}" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+            Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}"
+            VerticalContentAlignment="Center" HorizontalContentAlignment="Center" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.view-mode:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemyHoverBrush}" />
+  </Style>
+  <Style Selector="RadioButton.view-mode:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AlchemySelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AlchemyTextBrush}" />
+  </Style>
+  <Style Selector="RadioButton.view-mode:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AlchemyFocusBrush}" />
+  </Style>
+  <Style Selector="RadioButton.view-mode:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
   <Style Selector="Button.activity.selected local|ThemedIcon.product-icon"><Setter Property="IconBrush" Value="{DynamicResource AlchemyNavigationSelectedTextBrush}" /></Style>
   <Style Selector="TextBlock.command-text.muted"><Setter Property="Foreground" Value="{DynamicResource AlchemyOnDarkMutedBrush}" /></Style>
 </Styles>

@@ -79,7 +79,7 @@ internal static class AppearanceTheme
         {
             ClassicAppleAppearance.Remove(app);
             WindowsXpAppearance.Remove(app);
-            ModernDesktopAppearance.Apply(app, dark, desktopIcons: true);
+            ModernDesktopAppearance.Apply(app, dark, customTheme: currentStyle == "custom");
             if (currentStyle == "custom") CustomAppearance.Apply(app, dark);
             return;
         }

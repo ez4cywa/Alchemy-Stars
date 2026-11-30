@@ -10,28 +10,56 @@
    <ColumnDefinition Width="320" MinWidth="280" MaxWidth="460" />
   </Grid.ColumnDefinitions>
   <Border Classes="workspace-panel">
-   <Grid RowDefinitions="44,32,*,44">
-    <Border Classes="dock-header"><Grid ColumnDefinitions="*,Auto"><StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="dual-wield" /><TextBlock Text="{Binding Text.DualAnimations}" Classes="dock-title" /></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Classes="panel-command" Click="AddClick" ToolTip.Tip="{Binding Text.DualAdd}" AutomationProperties.Name="{Binding Text.DualAdd}" ><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="add" /></Button></StackPanel></Grid></Border>
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,0"><TextBlock Text="{Binding Text.DualTasks}" Classes="muted" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="{Binding DualAnimations.Count}" Classes="muted" VerticalAlignment="Center" /></Grid>
-    <ListBox Grid.Row="2" ItemsSource="{Binding DualAnimations}" SelectedItem="{Binding SelectedDual}" Classes="asset-list" AutomationProperties.Name="{Binding Text.DualAnimations}">
+   <Grid RowDefinitions="44,*,52">
+    <Border Classes="dock-header">
+     <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding Text.DualTasks}" Classes="dock-title" />
+      <Button Grid.Column="1" Classes="panel-command" Click="AddClick" ToolTip.Tip="{Binding Text.DualAdd}" AutomationProperties.Name="{Binding Text.DualAdd}">
+       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="add" />
+      </Button>
+     </Grid>
+    </Border>
+    <ListBox Grid.Row="1" ItemsSource="{Binding DualAnimations}" SelectedItem="{Binding SelectedDual}" Classes="asset-list" AutomationProperties.Name="{Binding Text.DualAnimations}">
      <ListBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceDualAnimation"><Grid ColumnDefinitions="22,*"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="dual-wield" /><TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" /></Grid></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
-    <TextBlock Grid.Row="2" Margin="14,24,14,0" VerticalAlignment="Top" Text="{Binding Text.DualPairHelp}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !DualAnimations.Count}" IsHitTestVisible="False" />
-    <Grid Grid.Row="3" ColumnDefinitions="*,44" Margin="4,0">
-     <Button Click="PairClick" ToolTip.Tip="{Binding Text.DualPairHelp}" AutomationProperties.Name="{Binding Text.DualPair}" HorizontalAlignment="Stretch" Padding="8,0"><StackPanel Orientation="Horizontal" Spacing="8"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="dual-wield" /><TextBlock Text="{Binding Text.DualPair}" VerticalAlignment="Center" /></StackPanel></Button>
+    <TextBlock Grid.Row="1" Margin="14,24,14,0" VerticalAlignment="Top" Text="{Binding Text.DualPairHelp}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !DualAnimations.Count}" IsHitTestVisible="False" />
+    <Grid Grid.Row="2" ColumnDefinitions="*,44" Margin="6,0" VerticalAlignment="Center">
+     <Button Classes="secondary" Click="PairClick" ToolTip.Tip="{Binding Text.DualPairHelp}" AutomationProperties.Name="{Binding Text.DualPair}" HorizontalAlignment="Stretch">
+      <Grid ColumnDefinitions="16,*" ColumnSpacing="6">
+       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="dual-wield" Width="16" Height="16" />
+       <TextBlock Grid.Column="1" Text="{Binding Text.DualPair}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </Grid>
+     </Button>
      <Button Grid.Column="1" Classes="panel-command" Click="RemoveClick" IsEnabled="{Binding HasSelectedDual}" ToolTip.Tip="{Binding Text.Remove}" AutomationProperties.Name="{Binding Text.Remove}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="delete" /></Button>
     </Grid>
    </Grid>
   </Border>
   <GridSplitter Classes="column-divider" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Focusable="True" KeyboardIncrement="16" Background="Transparent" AutomationProperties.Name="{Binding Text.ResizePanels}" ToolTip.Tip="{Binding Text.ResizePanels}" />
   <Border Grid.Column="2" Classes="composition-canvas">
-   <Grid RowDefinitions="44,*,Auto">
-    <Border Classes="dock-header"><Grid ColumnDefinitions="*,Auto"><StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="cast-preview" /><TextBlock Text="{Binding Text.Composition}" Classes="dock-title" /></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Classes="panel-command" Click="PreviewClick" ToolTip.Tip="{Binding Text.BuildPreview}" AutomationProperties.Name="{Binding Text.BuildPreview}" IsEnabled="{Binding HasSelectedDual}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="cast-preview" /></Button><Button Classes="panel-command" Click="ExportClick" ToolTip.Tip="{Binding CurrentExportLabel}" AutomationProperties.Name="{Binding CurrentExportLabel}" IsEnabled="{Binding HasSelectedDual}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="export-animation" /></Button></StackPanel></Grid></Border>
+   <Grid RowDefinitions="44,*">
+    <Border Classes="dock-header">
+     <Grid ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="16,*" ColumnSpacing="8" VerticalAlignment="Center">
+       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="cast-preview" Width="16" Height="16" />
+       <TextBlock Grid.Column="1" Text="{Binding Text.Composition}" Classes="dock-title" TextTrimming="CharacterEllipsis" />
+      </Grid>
+      <StackPanel Grid.Column="1" Classes="previous-shell-only" Orientation="Horizontal">
+       <Button Classes="panel-command" Click="PreviewClick" ToolTip.Tip="{Binding Text.BuildPreview}" AutomationProperties.Name="{Binding Text.BuildPreview}" IsEnabled="{Binding HasSelectedDual}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="cast-preview" /></Button>
+       <Button Classes="panel-command" Click="ExportClick" ToolTip.Tip="{Binding CurrentExportLabel}" AutomationProperties.Name="{Binding CurrentExportLabel}" IsEnabled="{Binding HasSelectedDual}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="export-animation" /></Button>
+      </StackPanel>
+      <Border Grid.Column="1" Classes="workbench-only view-mode-group" VerticalAlignment="Center" IsEnabled="{Binding Preview.HasScene}">
+       <StackPanel Orientation="Horizontal" Spacing="2">
+        <RadioButton x:Name="OrbitModeButton" Classes="view-mode accessible-focus" GroupName="DualCameraMode" Click="OrbitViewClick"
+                     IsChecked="{Binding !Preview.IsFirstPerson, Mode=OneWay}"
+                     Content="{Binding Text.DualOrbitView}" AutomationProperties.Name="{Binding Text.DualOrbitView}" />
+        <RadioButton x:Name="CameraModeButton" Classes="view-mode accessible-focus" GroupName="DualCameraMode" Click="CameraViewClick"
+                     IsChecked="{Binding Preview.IsFirstPerson, Mode=OneWay}"
+                     Content="{Binding Text.DualCameraView}" AutomationProperties.Name="{Binding Text.DualCameraView}" />
+       </StackPanel>
+      </Border>
+     </Grid>
+    </Border>
     <local:CastPreviewView Grid.Row="1" DataContext="{Binding Preview}" />
-    <StackPanel Grid.Row="2" Margin="14,10" Spacing="6">
-     <TextBlock Text="{Binding DualSourceSummary}" TextWrapping="Wrap" />
-     <TextBlock Text="{Binding Text.DualTimingHelp}" FontSize="12" Classes="muted" TextWrapping="Wrap" />
-    </StackPanel>
    </Grid>
   </Border>
   <GridSplitter Classes="column-divider" Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Focusable="True" KeyboardIncrement="16" Background="Transparent" AutomationProperties.Name="{Binding Text.ResizePanels}" ToolTip.Tip="{Binding Text.ResizePanels}" />
@@ -40,18 +68,15 @@
     <Border Classes="dock-header"><StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="output-settings" /><TextBlock Text="{Binding Text.Inspector}" Classes="dock-title" /></StackPanel></Border>
     <ScrollViewer Classes="inspector-scroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
      <StackPanel>
-      <TextBlock Margin="14,12" Text="{Binding Text.DualHelp}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+      <TextBlock Margin="14,12" Text="{Binding Text.DualHelp}" IsVisible="{Binding !HasSelectedDual}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
       <Expander Classes="property-group" Header="{Binding Text.ExportTarget}" IsExpanded="True">
-       <StackPanel Spacing="16" IsEnabled="{Binding HasSelectedDual}">
+       <StackPanel Spacing="8" IsEnabled="{Binding HasSelectedDual}">
         <StackPanel><TextBlock Text="{Binding Text.DualName}" Classes="field-label" /><TextBox Text="{Binding SelectedDual.Name}" AutomationProperties.Name="{Binding Text.DualName}" /></StackPanel>
-        <StackPanel Spacing="4">
-         <Grid ColumnDefinitions="*,Auto" MinHeight="44">
+         <Grid ColumnDefinitions="*,Auto" MinHeight="44" ToolTip.Tip="{Binding Text.DualExportModelsHelp}">
           <TextBlock Text="{Binding Text.DualExportModels}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
-          <ToggleButton x:Name="ExportModelsSwitch" Classes="dual-export-switch" Grid.Column="1" MinWidth="0" Height="44" VerticalAlignment="Center" IsChecked="{Binding SelectedDual.ExportWeaponModels, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.DualExportModels}" />
+          <ToggleButton x:Name="ExportModelsSwitch" Classes="dual-export-switch accessible-focus" Grid.Column="1" MinWidth="0" Height="44" VerticalAlignment="Center" IsChecked="{Binding SelectedDual.ExportWeaponModels, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.DualExportModels}" AutomationProperties.HelpText="{Binding Text.DualExportModelsHelp}" />
          </Grid>
-         <TextBlock Text="{Binding Text.DualExportModelsHelp}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-        </StackPanel>
-        <StackPanel><TextBlock Text="{Binding Text.OutputFolder}" Classes="field-label" /><Grid ColumnDefinitions="*,8,44"><TextBox Text="{Binding SelectedDual.OutputFolder}" AutomationProperties.Name="{Binding Text.OutputFolder}" /><Button Grid.Column="2" Classes="icon secondary" Click="FolderClick" ToolTip.Tip="{Binding Text.Browse}" AutomationProperties.Name="{Binding Text.Browse}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="import-assets" /></Button></Grid></StackPanel>
+        <StackPanel><TextBlock Text="{Binding Text.OutputFolder}" Classes="field-label" /><Grid ColumnDefinitions="*,8,44"><Panel Classes="path-field"><TextBox Text="{Binding SelectedDual.OutputFolder}" AutomationProperties.Name="{Binding Text.OutputFolder}" ToolTip.Tip="{Binding SelectedDual.OutputFolder}" /><TextBlock Classes="path-display" Text="{Binding SelectedDual.OutputFolder}" /></Panel><Button Grid.Column="2" Classes="icon" Click="FolderClick" ToolTip.Tip="{Binding Text.Browse}" AutomationProperties.Name="{Binding Text.Browse}"><local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="import-assets" /></Button></Grid></StackPanel>
        </StackPanel>
       </Expander>
       <Expander x:Name="DualModeSection" Classes="property-group" Header="{Binding Text.DualMode}" IsExpanded="True"><StackPanel Spacing="16" IsEnabled="{Binding HasSelectedDual}">
@@ -62,17 +87,23 @@
         <StackPanel><TextBlock Text="{Binding Text.DualBranchRight}" Classes="field-label" TextWrapping="Wrap" /><TextBox Text="{Binding SelectedDual.RightWeaponBranch}" AutomationProperties.Name="{Binding Text.DualBranchRight}" /></StackPanel>
        </StackPanel>
       </StackPanel></Expander>
-      <Expander Classes="property-group" Header="{Binding Text.DualSources}" IsExpanded="True"><StackPanel Spacing="16" IsEnabled="{Binding HasSelectedDual}">
+      <Expander Classes="property-group" Header="{Binding Text.DualSources}" IsExpanded="True"><StackPanel Spacing="8" IsEnabled="{Binding HasSelectedDual}">
       <StackPanel><TextBlock Text="{Binding Text.DualLeft}" Classes="field-label" />
+      <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
       <ComboBox x:Name="LeftSourcePicker" ItemsSource="{Binding Animations}" SelectedItem="{Binding DualLeftSource, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualLeft}" ToolTip.Tip="{Binding DualLeftSource.Name}">
        <ComboBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceAnimation"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
-      </ComboBox></StackPanel>
-      <Button Content="{Binding Text.DualEditLeft}" Click="EditLeftClick" AutomationProperties.Name="{Binding Text.DualEditLeft}" />
+      </ComboBox>
+      <Button Grid.Column="1" Classes="icon" Click="EditLeftClick" IsEnabled="{Binding DualLeftSource, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Text.DualEditLeft}" AutomationProperties.Name="{Binding Text.DualEditLeft}">
+       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="animation-library" />
+      </Button></Grid></StackPanel>
       <StackPanel><TextBlock Text="{Binding Text.DualRight}" Classes="field-label" />
+      <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
       <ComboBox x:Name="RightSourcePicker" ItemsSource="{Binding Animations}" SelectedItem="{Binding DualRightSource, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualRight}" ToolTip.Tip="{Binding DualRightSource.Name}">
        <ComboBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceAnimation"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
-      </ComboBox></StackPanel>
-      <Button Content="{Binding Text.DualEditRight}" Click="EditRightClick" AutomationProperties.Name="{Binding Text.DualEditRight}" />
+      </ComboBox>
+      <Button Grid.Column="1" Classes="icon" Click="EditRightClick" IsEnabled="{Binding DualRightSource, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Text.DualEditRight}" AutomationProperties.Name="{Binding Text.DualEditRight}">
+       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="animation-library" />
+      </Button></Grid></StackPanel>
       <StackPanel Spacing="4">
        <CheckBox x:Name="ApplySourceHandIkCheckBox" MinHeight="44" IsChecked="{Binding SelectedDual.ApplySourceHandIk, Mode=TwoWay}"
                  Content="{Binding Text.DualApplySourceHandIk}" AutomationProperties.Name="{Binding Text.DualApplySourceHandIk}" />
@@ -91,6 +122,13 @@
        <Button Content="{Binding Text.DualAllFolder}" Click="AllFolderClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualAllFolder}" />
        <Button Content="{Binding Text.DualExportAll}" Click="ExportAllClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualExportAll}" />
       </StackPanel></Expander>
+      <Expander Classes="property-group" Header="{Binding Text.DualTaskDetails}" IsVisible="{Binding HasSelectedDual}">
+       <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Text.DualHelp}" Classes="muted" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding DualSourceSummary}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Text.DualTimingHelp}" Classes="muted" TextWrapping="Wrap" />
+       </StackPanel>
+      </Expander>
      </StackPanel>
     </ScrollViewer>
    </Grid>
