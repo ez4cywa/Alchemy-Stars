@@ -4,115 +4,49 @@
 
 # Alchemy Stars · 炼金之星
 
-**从武器部件到绑定模型，从动画混合到资产导出。**
+**面向第一人称 CAST 动画和模型的 Windows 工作台**
 
-[![Stable](https://img.shields.io/github/v/release/ez4cywa/Alchemy-Stars?label=stable)](https://github.com/ez4cywa/Alchemy-Stars/releases/latest)
-[![Preview](https://img.shields.io/badge/preview-1.3.0--preview.31-orange)](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.31)
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/ez4cywa/Alchemy-Stars/releases)
+[![Stable](https://img.shields.io/github/v/release/ez4cywa/Alchemy-Stars?label=stable)](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](fork/AlchemyStars/LICENSE)
 
-[**下载安装包**](#选择版本) · [快速上手](#快速上手预览版) · [使用指南](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.zh-CN.md) · [更新记录](https://github.com/ez4cywa/Alchemy-Stars/releases) · [问题反馈](https://github.com/ez4cywa/Alchemy-Stars/issues)
+[**下载 Windows 版 1.4.0**](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [快速上手](#快速上手) · [使用指南](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.zh-CN.md) · [问题反馈](https://github.com/ez4cywa/Alchemy-Stars/issues)
 
 </div>
 
-**面向第一人称武器动画与 CAST 模型处理的 Windows 桌面工具。**
+支持动画层混合、CAST 模型部件组装、左右手动画配对和 Maya / Blender 资产导出。1.4.0 使用 Avalonia 工作台与 .NET 11 SDK，Windows x64 Native AOT 便携包无需另装 .NET 或 Rust。
 
-支持动画层混合、手部 IK、模型部件组装，以及 Maya / Blender 资产导出。Avalonia 预览版还提供多组合并、弹匣填弹、独立模型预览与 COD 武器库。
+![炼金之星 shadcn 工作台的 Kilo5 双持项目](docs/images/shadcn-workbench-light.zh-CN.png)
 
-![Alchemy Stars 预览版：左侧工作区与模型合并面板](docs/images/model-merger.png)
+*实际运行的 Windows 程序，显示默认 shadcn 主题的 Kilo5 双持工作区。[查看英文截图](docs/images/shadcn-workbench-light.en-US.png)。*
 
-*截图为 1.3.0-preview.31 实际界面，展示空白模型组；不是稳定版 WPF 界面。*
+## 下载
 
-## 选择版本
+| 版本 | 下载 | 解压后运行 |
+| --- | --- | --- |
+| **1.4.0 · shadcn 界面版** | [Windows x64 ZIP](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [SHA-256](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip.sha256) | `AlchemyStars.Avalonia.exe` |
+| 1.4.0 · 原界面版 | [发布资产](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0) | `AlchemyStars.Avalonia.exe` |
+| 1.1.9 · 旧版 WPF | [发布资产](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) | `Alchemy Stars.exe` |
 
-| 渠道 | 下载 | 源码分支 | 解压后运行 |
-| --- | --- | --- | --- |
-| 稳定版 · 1.1.9 · WPF | [下载稳定版](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) | [`main`](https://github.com/ez4cywa/Alchemy-Stars/tree/main) | `Alchemy Stars.exe` |
-| 预览版 · 1.3.0-preview.31 · Avalonia / Native AOT | [下载预览版](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.31) | [`codex/avalonia-aot`](https://github.com/ez4cywa/Alchemy-Stars/tree/codex/avalonia-aot) | `AlchemyStars.Avalonia.exe` |
+shadcn 界面版沿用 **1.4.0** 版本号，已安装 1.4.0 的用户可直接下载安装包。请完整解压 ZIP，保留原生 DLL 和 `Converters` 目录。FBX 转换依赖本机 Maya 或 Blender。[Avalonia 源码](https://github.com/ez4cywa/Alchemy-Stars/tree/codex/avalonia-aot) · [发布说明](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0)
 
-预览版为 Windows x64 自包含程序，无需安装 .NET 或 Rust；请完整解压并保留原生 DLL 和 `Converters` 目录。FBX 转换仍需本机安装 Blender 或 Maya。预览版新增功能**不包含在稳定版程序及 `main` 源码中**。
+## 快速上手
 
-稳定版需安装 [.NET 9 Desktop Runtime（x64）](https://dotnet.microsoft.com/download/dotnet/9.0)。预览版 ZIP 可在对应 Release 的 Assets 中下载；不要将源码压缩包当作程序安装包。
+1. 在「模型部件」导入手臂、武器与附件。
+2. 在「动画混合」添加动画和所需动画层。处理 MW4 Kilo5 时，导入左右换弹动画后进入「双持合并 → 配对已有动画」。
+3. 生成预览、选择输出目录并导出。工程会记住素材路径，换电脑后可重新选择素材位置。
 
-## 预览版工作区
-
-| 工作区 | 功能 |
+| 工作区 | 常用操作 |
 | --- | --- |
-| 动画混合 | 动画层、手部姿势、IK、可调输出帧率，以及独立绑定模型导出 |
-| 模型部件 | 识别手臂、武器与附件，保留骨骼关系和蒙皮权重 |
-| 双持合并 | 组合左右动画任务，导出配套双持武器模型 |
-| 模型合并 · Ctrl+7 | 整合 ModelMergerGUI 2.2.2 核心；每组 2–15 部件、自动/手动根模型、最多两项并行、进度、取消与覆盖确认 |
-| 弹匣填弹 | 识别弹匣和槽位，按需选择额外槽位及备用弹匣复制；跳过已占用槽位，另存新 CAST |
-| 独立模型预览 | 多个只读窗口、旋转/缩放/网格、32 位索引、最多 250,000 个显示三角面及软件深度缓冲 |
-| COD 武器库 | 离线查询武器名、代号和蓝图，在线更新数据库，按需获取 Wiki 对照图标 |
+| 动画混合 | 叠加动画层，设置手部姿势与 IK，导出 CAST、FBX、SMD 或 SEAnim |
+| 模型部件 | 识别和组装手臂、武器与附件，保留骨骼关系和蒙皮权重 |
+| 双持合并 | 配对 Kilo5 左右动作，在透视和相机视角中预览，导出配套武器模型 |
+| 模型合并 | 使用 ModelMergerGUI 2.5.0 核心合并 CAST 部件、打开独立预览和填充弹匣 |
+| COD 武器库 | 离线查询武器代号和蓝图，按需下载数据库和参考图标 |
 
-模型合并模块支持中、英、法、俄、西五种语言，主界面支持中英双语。预览抽样不改变导出几何；软件不修改已有 Unity 工程，需按文档通过 CAST/FBX 导出流程使用资产，不能将 CAST 视为 Unity 原生格式。
+主界面支持简体中文和 English，设置提供浅色、深色与跟随系统。素材在本机处理，Unity 工程可使用导出的 FBX 等文件。
 
-[预览版快速指南](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.zh-CN.md) · [模型合并指南与功能对照](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/model-merger.zh-CN.md) · [更新日志与验证记录](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/releases/1.3.0-preview.31.zh-CN.md) · [问题反馈](https://github.com/ez4cywa/Alchemy-Stars/issues)
-
-## 快速上手（预览版）
-
-1. 下载 `AlchemyStars-1.3.0-preview.31-win-x64.zip`，完整解压，启动 `AlchemyStars.Avalonia.exe`。
-2. 按目标选择工作区：处理动画进入「模型部件」和「动画混合」；拼装 CAST 部件进入左侧「模型合并」（`Ctrl+7`）。
-3. 导入自己的素材，明确选择输出目录，预览并导出。项目文件保存绝对路径，换电脑后需要重新选择素材；程序不附带游戏素材下载功能。
-
-| 想完成的任务 | 操作路线 |
-| --- | --- |
-| 给武器组合手臂与动画 | 模型部件导入手臂、武器、附件 → 动画混合添加基础动画和层 → 设置姿势与 IK → 导出动画及配套绑定模型 |
-| 合并多个武器部件 | 模型合并 → 每组加入 2–15 个 CAST → 自动识别或指定根模型 → 设置输出 → 合并已就绪组 |
-| 填充弹匣 | 模型合并 → 弹匣装填 → 选择武器与弹药 CAST → 分析槽位 → 按需选择备用弹匣 → 另存新文件 |
-| 查询武器代号与蓝图 | COD 武器库 → 离线搜索 → 需要时更新数据库或加载 Wiki 图标 |
-
-![真实 Hawk 填弹结果的独立 CAST 模型预览](docs/images/cast-preview.png)
-
-*实际 CAST 只读预览：38 个网格、86,528 个顶点、93,410 个三角面。当前显示无贴图几何，不代表游戏内最终材质效果。*
-
-## 格式与使用边界
-
-| 项目 | 当前行为 |
-| --- | --- |
-| 动画导出 | CAST、FBX、SMD、SEAnim；预览版动画 CAST 默认仅包含动画，绑定模型单独导出 |
-| 模型合并与填弹 | 读取和写出 CAST；填弹要求受支持的单骨骼 `tag_ammo` 弹药模型，详见合并指南 |
-| FBX 转换 | 依赖本机 Blender 或 Maya；不是发布包内置的转换运行环境 |
-| 独立模型预览 | 软件深度缓冲、最多显示 250,000 个三角面；显示抽样不修改源文件或导出几何，不等同于上游 wgpu 性能 |
-| Unity 使用 | 经 FBX 等受支持格式导入；本版不修改 Unity 工程，未进行 Unity 编辑器内验证 |
-| 网络与语言 | 资产处理在本机完成；更新和 Wiki 图标需要联网。主界面中英双语，合并模块另支持法、俄、西语 |
-
-稳定版 1.1.9 默认导出完整场景 CAST，与预览版的「动画和绑定模型分开导出」不同。不要将旧骨架与新动画仅按骨骼名称直接混用，应保持骨架和绑定姿势匹配。
-
-## 构建与验证
-
-下面的源码命令针对 **Avalonia 预览分支**。开发需要 Windows x64、仓库 `global.json` 指定的 .NET 11 Preview SDK、Rust MSVC 工具链，以及 Native AOT 所需的 Visual Studio C++ 构建工具。使用安装包不需要这些开发工具。
-
-```powershell
-git clone --recurse-submodules --branch codex/avalonia-aot https://github.com/ez4cywa/Alchemy-Stars.git
-cd Alchemy-Stars
-.\scripts\build-model-merger.ps1
-dotnet restore fork/AlchemyStars/src/AlchemyStars.Avalonia/AlchemyStars.Avalonia.csproj -r win-x64
-.\scripts\verify-avalonia-aot.ps1
-```
-
-preview.31 本地验证包括 38 项 Rust 测试、C# 服务与工作区检查、Native AOT 窗口和导出回归，以及真实 Hawk 部件合并、填弹和 Blender 4.0.2 FBX 往返检查。旧 Hawk 项目因素材路径缺失跳过后，另用本机真实素材验证；未验证贴图或 Unity 工程。Native AOT 仍有两条 Avalonia Win32 DComposition 编译器诊断。这里是发布时的验证记录，不是持续集成状态承诺。
-
-完整证据与限制见 [preview.31 发布记录](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/releases/1.3.0-preview.31.zh-CN.md)。稳定版的 .NET 9 构建方法保留在下方说明。
-
-## 源码导航与参与
-
-以下结构对应预览分支；`main` 保留稳定版实现。
-
-```text
-fork/AlchemyStars/src/AlchemyStars.Avalonia/  桌面工作区与预览界面
-fork/AlchemyStars/src/AlchemyStars.Engine/    共享处理引擎
-fork/RedFox/                                固定版本动画管线（子模块）
-third_party/modelmerger/                    ModelMergerGUI Rust 核心
-third_party/cast/                           CAST 格式与导入组件
-scripts/                                   构建、发布和回归验证
-docs/                                      使用指南与版本验证记录
-```
-
-欢迎提交 [Issue](https://github.com/ez4cywa/Alchemy-Stars/issues) 或 Pull Request。问题报告请附软件版本、所用工作区、复现步骤、错误日志及可分享的最小素材；素材无法公开时可先提供骨骼结构和相关参数。请注明改动面向 `main` 稳定版还是 `codex/avalonia-aot` 预览版。
-
-项目基于 [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) 与 RedFox，改进后的 Alchemist 源码采用 [GPL-3.0](fork/AlchemyStars/LICENSE)。CAST 组件及预览版集成的 [ModelMergerGUI](https://github.com/ez4cywa/ModelMergerGUI) 核心保留各自 MIT 许可证；完整来源与许可见 [稳定版第三方声明](THIRD_PARTY_NOTICES.md) 和 [预览版第三方声明](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/THIRD_PARTY_NOTICES.md)。游戏素材不因工具许可证而获得再分发授权。
+[双持处理指南](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/dual-wield.zh-CN.md) · [模型合并指南](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/model-merger.zh-CN.md) · [构建与验证](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/engineering-workflow.zh-CN.md)
 
 ## Contributors · 贡献者与致谢
 

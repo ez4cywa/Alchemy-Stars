@@ -4,115 +4,49 @@
 
 # Alchemy Stars · 炼金之星
 
-**From weapon parts to bound models. From animation layers to export-ready assets.**
+**A Windows workbench for first-person CAST animation and models**
 
-[![Stable](https://img.shields.io/github/v/release/ez4cywa/Alchemy-Stars?label=stable)](https://github.com/ez4cywa/Alchemy-Stars/releases/latest)
-[![Preview](https://img.shields.io/badge/preview-1.3.0--preview.31-orange)](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.31)
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/ez4cywa/Alchemy-Stars/releases)
+[![Stable](https://img.shields.io/github/v/release/ez4cywa/Alchemy-Stars?label=stable)](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](fork/AlchemyStars/LICENSE)
 
-[**Download**](#choose-your-release) · [Quick start](#quick-start-preview) · [User guide](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.md) · [Release notes](https://github.com/ez4cywa/Alchemy-Stars/releases) · [Report an issue](https://github.com/ez4cywa/Alchemy-Stars/issues)
+[**Download 1.4.0 for Windows**](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [Quick start](#quick-start) · [User guide](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.md) · [Report an issue](https://github.com/ez4cywa/Alchemy-Stars/issues)
 
 </div>
 
-**A Windows desktop toolkit for first-person weapon animation and CAST model workflows.**
+Blend animation layers, assemble CAST model parts, pair left and right animations, and export to Maya, Blender or other tools. Alchemy Stars 1.4.0 uses the Avalonia desktop workbench and the .NET 11 SDK. The Windows x64 Native AOT package runs without a separate .NET or Rust installation.
 
-Blend animation layers, solve hand IK, assemble model parts and export assets for Maya or Blender. The Avalonia preview also includes grouped model merging, ammunition filling, independent model previews and a COD weapon database.
+![Alchemy Stars shadcn workbench with the Kilo5 dual-wield project](docs/images/shadcn-workbench-light.en-US.png)
 
-![Alchemy Stars preview: sidebar workspaces and model merger](docs/images/model-merger.png)
+*The Windows application showing Kilo5 dual-wield in the default shadcn theme. [Chinese screenshot](docs/images/shadcn-workbench-light.zh-CN.png).*
 
-*Actual 1.3.0-preview.31 interface with an empty model group, shown in Chinese. This is not the stable WPF interface.*
+## Downloads
 
-## Choose your release
+| Build | Download | Run after extracting |
+| --- | --- | --- |
+| **1.4.0 · shadcn workbench** | [Windows x64 ZIP](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip) · [SHA-256](https://github.com/ez4cywa/Alchemy-Stars/releases/download/v1.4.0/AlchemyStars-1.4.0-win-x64-shadcn.zip.sha256) | `AlchemyStars.Avalonia.exe` |
+| 1.4.0 · original build | [Release assets](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0) | `AlchemyStars.Avalonia.exe` |
+| 1.1.9 · legacy WPF | [Release assets](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) | `Alchemy Stars.exe` |
 
-| Channel | Download | Source | Run after extracting |
-| --- | --- | --- | --- |
-| Stable · 1.1.9 · WPF | [Stable release](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) | [`main`](https://github.com/ez4cywa/Alchemy-Stars/tree/main) | `Alchemy Stars.exe` |
-| Preview · 1.3.0-preview.31 · Avalonia / Native AOT | [Preview release](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.31) | [`codex/avalonia-aot`](https://github.com/ez4cywa/Alchemy-Stars/tree/codex/avalonia-aot) | `AlchemyStars.Avalonia.exe` |
+The shadcn build retains version **1.4.0**. Download it directly if you already run 1.4.0. Extract the full archive to keep its native DLLs and `Converters` folder together. FBX conversion uses a local Maya or Blender installation. Find the corresponding [Avalonia source](https://github.com/ez4cywa/Alchemy-Stars/tree/codex/avalonia-aot) and [release notes](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0).
 
-The preview is a Windows x64 self-contained package: keep its native DLLs and `Converters` folder together; no .NET or Rust installation is required. FBX conversion requires a local Blender or Maya installation. Preview features are **not** included in the stable executable or the source on `main`.
+## Quick start
 
-The stable build requires [.NET 9 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/9.0). Download the preview ZIP from its Release's Assets section; source-code archives are not runnable app packages.
+1. Open **Model parts** and import your hands, weapon and attachments.
+2. Add an animation and optional layers in **Animation blend**. For MW4 Kilo5, add both reload clips and choose **Dual merge → Pair source tasks**.
+3. Build the preview, choose an output folder and export. Projects retain asset paths. Reselect the assets when moving a project to another machine.
 
-## Preview workspace
-
-| Workspace | What it does |
+| Workspace | Use it to |
 | --- | --- |
-| Animation blend | Animation layers, hand poses, IK, configurable frame rate and separate bound-model export |
-| Model parts | Classifies hands, weapons and attachments; preserves skeleton relationships and skin weights |
-| Dual-wield composition | Combines left/right animation tasks and exports paired weapon models |
-| Model merger · Ctrl+7 | ModelMergerGUI 2.2.2 core; 2–15 parts per group, automatic/manual root, two concurrent tasks, progress, cancellation and overwrite confirmation |
-| Ammunition filling | Magazine/slot inspection, opt-in extra slots and spare magazine replication; skips occupied slots and writes a new CAST |
-| Independent model preview | Multiple read-only windows, orbit/zoom/grid controls, u32 indices, up to 250,000 displayed triangles and software depth testing |
-| COD weapon database | Offline weapon/codename and blueprint lookup, online database updates and optional Wiki reference icons |
+| Animation blend | Layer animations, configure hand poses and IK, and export CAST, FBX, SMD or SEAnim |
+| Model parts | Classify and assemble hands, weapons and attachments with their skeleton and skinning |
+| Dual merge | Pair left/right Kilo5 clips, inspect orbit or camera views and export companion weapon models |
+| Model merger | Merge CAST groups, inspect independent previews and fill ammunition slots with the ModelMergerGUI 2.5.0 core |
+| COD weapon DB | Search weapon codenames and blueprints offline, with optional database and icon downloads |
 
-The merger module supports Chinese, English, French, Russian and Spanish; the host interface supports Chinese and English. Preview sampling does not alter exported geometry. Existing Unity projects are not modified; export through the documented CAST/FBX workflow rather than treating CAST as a native Unity format.
+The main interface supports English and Simplified Chinese. Settings offers light, dark and system appearance. The native package processes assets locally. Unity workflows use exported formats such as FBX.
 
-[Preview quick guide](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/avalonia-aot-user-guide.md) · [Model merger guide / 功能对照](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/model-merger.zh-CN.md) · [Release notes and validation](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/releases/1.3.0-preview.31.zh-CN.md) · [Report an issue](https://github.com/ez4cywa/Alchemy-Stars/issues)
-
-## Quick start (preview)
-
-1. Download `AlchemyStars-1.3.0-preview.31-win-x64.zip`, extract the complete archive and run `AlchemyStars.Avalonia.exe`.
-2. Choose your workspace: **Model parts** and **Animation blend** for animation work, or **Model merger** (`Ctrl+7`) to assemble CAST parts.
-3. Add your assets, explicitly select an output folder, preview and export. Project files store absolute paths; reselect assets after moving computers. The app does not download game assets.
-
-| Task | Workflow |
-| --- | --- |
-| Combine hands, a weapon and animation | Import hands, weapon and attachments in Model parts → add base animation and layers → configure poses and IK → export animation and its companion bound model |
-| Merge weapon components | Model merger → add 2–15 CAST parts per group → detect or select the root → choose output → merge ready groups |
-| Fill a magazine | Model merger → ammunition filling → choose weapon and ammunition CAST → inspect slots → opt into spare magazines if needed → save a new file |
-| Find weapon codenames and blueprints | COD weapon DB → search offline → optionally update the database or load Wiki icons |
-
-![Independent CAST preview of a real filled Hawk model](docs/images/cast-preview.png)
-
-*Actual read-only CAST preview: 38 meshes, 86,528 vertices and 93,410 triangles. Untextured geometry does not represent final in-game materials.*
-
-## Formats and boundaries
-
-| Area | Current behavior |
-| --- | --- |
-| Animation export | CAST, FBX, SMD and SEAnim; preview animation CAST is animation-only, with bound models exported separately |
-| Model merging and filling | Reads and writes CAST; filling requires a supported single-bone `tag_ammo` ammunition model—see the merger guide |
-| FBX conversion | Requires a local Blender or Maya installation; a conversion runtime is not bundled |
-| Independent model preview | Software depth buffer, up to 250,000 displayed triangles; sampling changes neither source nor exported geometry and does not promise upstream wgpu performance |
-| Unity | Import through supported formats such as FBX; this release does not modify Unity projects and has not been validated inside the Unity Editor |
-| Network and languages | Asset processing is local; updates and Wiki icons need internet access. Chinese/English host UI, plus French/Russian/Spanish in the merger module |
-
-Stable 1.1.9 exports a full-scene CAST by default, unlike the preview's separate animation/model workflow. Matching bone names alone do not make an old skeleton compatible with a new animation: skeleton structure and bind pose must match.
-
-## Build and validation
-
-These commands target the **Avalonia preview branch**. Development requires Windows x64, the .NET 11 Preview SDK specified by `global.json`, the Rust MSVC toolchain and Visual Studio C++ build tools for Native AOT. End users do not need these tools.
-
-```powershell
-git clone --recurse-submodules --branch codex/avalonia-aot https://github.com/ez4cywa/Alchemy-Stars.git
-cd Alchemy-Stars
-.\scripts\build-model-merger.ps1
-dotnet restore fork/AlchemyStars/src/AlchemyStars.Avalonia/AlchemyStars.Avalonia.csproj -r win-x64
-.\scripts\verify-avalonia-aot.ps1
-```
-
-Local preview.31 validation covered 38 Rust tests, C# service/workspace checks, Native AOT window/export regressions, real Hawk merging and filling, and a Blender 4.0.2 FBX round trip. An old Hawk project with missing asset paths was skipped and replaced by checks using available local assets. Textures and Unity projects were not validated. Two Avalonia Win32 DComposition compiler diagnostics remain in Native AOT builds. These are release-time results, not a live CI status claim.
-
-See the [preview.31 validation record](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/releases/1.3.0-preview.31.zh-CN.md) for evidence and limitations. Stable .NET 9 build instructions remain in the expanded section below.
-
-## Source map and contributions
-
-This map describes the preview branch; `main` retains the stable implementation.
-
-```text
-fork/AlchemyStars/src/AlchemyStars.Avalonia/  Desktop workspaces and preview UI
-fork/AlchemyStars/src/AlchemyStars.Engine/    Shared processing engine
-fork/RedFox/                                Pinned animation pipeline submodule
-third_party/modelmerger/                    ModelMergerGUI Rust core
-third_party/cast/                           CAST format and import components
-scripts/                                   Build, release and regression checks
-docs/                                      Guides and release validation records
-```
-
-[Issues](https://github.com/ez4cywa/Alchemy-Stars/issues) and pull requests are welcome. Include the app version, workspace, reproduction steps, error logs and a shareable minimal asset. If assets cannot be shared, start with the skeleton structure and relevant settings. Specify whether your change targets stable `main` or preview `codex/avalonia-aot`.
-
-Based on [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) and RedFox. The improved Alchemist source uses [GPL-3.0](fork/AlchemyStars/LICENSE). CAST components and the preview's integrated [ModelMergerGUI](https://github.com/ez4cywa/ModelMergerGUI) core retain their MIT licenses. See the [stable notices](THIRD_PARTY_NOTICES.md) and [preview notices](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/THIRD_PARTY_NOTICES.md). Tool licensing does not grant redistribution rights to game assets.
+[Dual-wield guide](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/dual-wield.zh-CN.md) · [Model merger guide](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/model-merger.zh-CN.md) · [Build and validation](https://github.com/ez4cywa/Alchemy-Stars/blob/codex/avalonia-aot/docs/engineering-workflow.zh-CN.md)
 
 ## Contributors & acknowledgements
 
@@ -133,16 +67,16 @@ Upstream attribution is separate from direct contributions to this repository. O
 
 ### Contribute
 
-Code fixes, reproducible bug reports, documentation, translations and asset-compatibility checks are welcome. Submit an [Issue](https://github.com/ez4cywa/Alchemy-Stars/issues) or [Pull Request](https://github.com/ez4cywa/Alchemy-Stars/pulls) with the target release channel and verification steps. Contributors with merged commits are recorded in [GitHub's contribution history](https://github.com/ez4cywa/Alchemy-Stars/graphs/contributors).
+Code fixes, reproducible bug reports, documentation, translations and asset-compatibility checks are welcome. Submit an [Issue](https://github.com/ez4cywa/Alchemy-Stars/issues) or [Pull Request](https://github.com/ez4cywa/Alchemy-Stars/pulls) with the target source branch and verification steps. Contributors with merged commits are recorded in [GitHub's contribution history](https://github.com/ez4cywa/Alchemy-Stars/graphs/contributors).
 
 GitHub generates the sidebar Contributors list from commit attribution. This acknowledgement section does not add upstream authors to that list or assign repository commits to them.
 
-## Stable 1.1.9 detailed guide
+## Legacy WPF 1.1.9 guide
 
 <details>
 <summary>Expand WPF usage, upstream improvements, Maya 2025 validation and build instructions</summary>
 
-The sections below describe the stable 1.1.9 workflow. Use the preview guide above for the Avalonia interface and its newer features.
+The sections below describe the WPF 1.1.9 workflow. See the Avalonia guide above for 1.4.0.
 
 Alchemy Stars (炼金之星) is a production-focused improvement of [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) for Windows, first-person CAST weapon assets, and Autodesk Maya 2025. It retains Alchemist's WPF batch interface and RedFox animation pipeline while completing a reliable model-and-animation export workflow.
 
