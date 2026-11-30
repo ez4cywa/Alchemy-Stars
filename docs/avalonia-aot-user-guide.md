@@ -1,8 +1,8 @@
 [**English**](avalonia-aot-user-guide.md) | [简体中文](avalonia-aot-user-guide.zh-CN.md)
 
-# Alchemy Stars Avalonia preview quick guide
+# Alchemy Stars quick guide
 
-This guide applies to preview version `1.3.0-preview.36`. WPF v1.1.9 remains the supported release until .NET 11 GA.
+This guide applies to Alchemy Stars `1.4.0`, the Avalonia Native AOT release. Its updater follows stable releases.
 
 The sidebar groups Animation blend, Model parts and Model merger under Common, with Dual merge and COD weapon DB under Other. Settings and About are in the app menu beside the upper-right window controls. The sidebar shows icons and labels at normal widths and collapses to icons in narrow windows. The base-animation library sits on the left, a real CAST preview in the center, composition layers across the bottom, and collapsible properties on the right. Drag the dividers or focus them and use arrow keys to resize panels. Icon commands have localized tooltips and UI Automation names.
 

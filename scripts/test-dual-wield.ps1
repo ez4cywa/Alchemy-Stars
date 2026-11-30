@@ -5,9 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$dotnetPath = Join-Path $repositoryRoot 'output/dotnet-sdk/dotnet.exe'
-if (Test-Path -LiteralPath $dotnetPath) { $env:DOTNET_ROOT = Split-Path -Parent $dotnetPath }
-else { $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source }
+$dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
 $project = Join-Path $repositoryRoot 'fork/AlchemyStars/src/AlchemyStars.Avalonia/AlchemyStars.Avalonia.csproj'
 $assembly = Join-Path $repositoryRoot 'fork/AlchemyStars/src/AlchemyStars.Avalonia/bin/Release/net11.0/AlchemyStars.Avalonia.dll'
 $outputDirectory = Join-Path $repositoryRoot 'output/dual-scarab'

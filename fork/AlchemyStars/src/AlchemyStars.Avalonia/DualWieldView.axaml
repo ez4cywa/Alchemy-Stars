@@ -73,6 +73,11 @@
        <ComboBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceAnimation"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
       </ComboBox></StackPanel>
       <Button Content="{Binding Text.DualEditRight}" Click="EditRightClick" AutomationProperties.Name="{Binding Text.DualEditRight}" />
+      <StackPanel Spacing="4">
+       <CheckBox x:Name="ApplySourceHandIkCheckBox" MinHeight="44" IsChecked="{Binding SelectedDual.ApplySourceHandIk, Mode=TwoWay}"
+                 Content="{Binding Text.DualApplySourceHandIk}" AutomationProperties.Name="{Binding Text.DualApplySourceHandIk}" />
+       <TextBlock Text="{Binding Text.DualApplySourceHandIkHelp}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+      </StackPanel>
       </StackPanel></Expander>
       <Expander Classes="property-group" Header="{Binding Text.DualMounts}" IsExpanded="True"><StackPanel Spacing="16" IsEnabled="{Binding HasSelectedDual}">
       <StackPanel><TextBlock Text="{Binding Text.DualLeftMount}" Classes="field-label" />

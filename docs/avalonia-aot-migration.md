@@ -1,6 +1,6 @@
 # Avalonia + Native AOT migration
 
-Status: complete test implementation on `codex/avalonia-aot`; do not merge into `main` or publish as a stable release before .NET 11 GA.
+Historical preview migration record for `codex/avalonia-aot`. See the [1.4.0 release notes](releases/1.4.0.zh-CN.md) for the stable SDK and current package.
 
 Version: `1.3.0-preview.30` (Native AOT preview)
 Runtime: .NET 11 Preview 7

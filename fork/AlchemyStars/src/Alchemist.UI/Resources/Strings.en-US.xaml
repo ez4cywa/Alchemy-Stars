@@ -166,7 +166,7 @@
     <sys:String x:Key="AboutRuntime">Current .NET runtime</sys:String>
     <sys:String x:Key="AboutDistribution">Distribution</sys:String>
     <sys:String x:Key="AboutDistributionValue">Compact Windows x64 single file</sys:String>
-    <sys:String x:Key="AboutRuntimeRequirement">The package does not bundle a runtime and requires Microsoft .NET 9 Desktop Runtime (x64). Install the included CAST plug-in before importing into Maya.</sys:String>
+    <sys:String x:Key="AboutRuntimeRequirement">The WPF build requires Microsoft .NET 11 Desktop Runtime (x64). Install the included CAST plug-in before importing into Maya.</sys:String>
     <sys:String x:Key="AboutOperatingSystem">Current system</sys:String>
     <sys:String x:Key="AboutLicense">Application license</sys:String>
     <sys:String x:Key="AboutUpstream">Upstream project</sys:String>

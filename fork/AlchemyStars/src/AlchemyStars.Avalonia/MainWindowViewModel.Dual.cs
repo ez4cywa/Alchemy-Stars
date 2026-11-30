@@ -80,7 +80,14 @@ public sealed partial class MainWindowViewModel
             {
                 var l = group.Left[0]; var r = group.Right[0];
                 if (DualAnimations.Any(t => t.LeftAnimationId == l.Id && t.RightAnimationId == r.Id)) continue;
-                var task = new WorkspaceDualAnimation { Name = name + "_dual", LeftAnimationId = l.Id, RightAnimationId = r.Id };
+                var task = new WorkspaceDualAnimation
+                {
+                    Name = name + "_dual",
+                    LeftAnimationId = l.Id,
+                    RightAnimationId = r.Id,
+                    // Akimbo clips provide their own arm poses and weapon-mount tracks.
+                    ApplySourceHandIk = !name.Contains("_akimbo_", StringComparison.OrdinalIgnoreCase),
+                };
                 DualAnimations.Add(task); SelectedDual = task; added++;
             }
             var missing = groups.Count(g => g.Value.Left.Count == 0 || g.Value.Right.Count == 0);

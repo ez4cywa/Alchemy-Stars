@@ -166,7 +166,7 @@
     <sys:String x:Key="AboutRuntime">当前 .NET 运行时</sys:String>
     <sys:String x:Key="AboutDistribution">发布形态</sys:String>
     <sys:String x:Key="AboutDistributionValue">Windows x64 精简单文件</sys:String>
-    <sys:String x:Key="AboutRuntimeRequirement">发布包不内置运行环境，需要安装 Microsoft .NET 9 Desktop Runtime (x64)；导入 Maya 时请安装随包提供的 CAST 插件。</sys:String>
+    <sys:String x:Key="AboutRuntimeRequirement">WPF 构建需要 Microsoft .NET 11 Desktop Runtime (x64)；导入 Maya 时请安装随包提供的 CAST 插件。</sys:String>
     <sys:String x:Key="AboutOperatingSystem">当前系统</sys:String>
     <sys:String x:Key="AboutLicense">主程序许可证</sys:String>
     <sys:String x:Key="AboutUpstream">上游项目</sys:String>

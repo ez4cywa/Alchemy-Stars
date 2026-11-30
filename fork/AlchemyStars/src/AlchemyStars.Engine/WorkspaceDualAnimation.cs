@@ -17,6 +17,8 @@ public sealed class WorkspaceDualAnimation : ObservableModel
     private string name = "dual", left = "", right = "", folder = "";
     private string leftMount = "tag_weapon_left", rightMount = "tag_weapon_right", sourceMount = "tag_weapon";
     private bool exportWeaponModels = true;
+    private bool applySourceHandIk = true;
+    public bool ApplySourceHandIk { get => applySourceHandIk; set => SetProperty(ref applySourceHandIk, value); }
     public bool ExportWeaponModels { get => exportWeaponModels; set => SetProperty(ref exportWeaponModels, value); }
     public string Name { get => name; set => SetProperty(ref name, value ?? ""); }
     public string LeftAnimationId { get => left; set => SetProperty(ref left, value ?? ""); }

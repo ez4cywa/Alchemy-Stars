@@ -112,7 +112,13 @@ public sealed class DualWieldEngine
                 if (clip.Targets.Any(t => t.ScaleFrameCount > 0 && t.ScaleFrames!.Any(f => Vector3.DistanceSquared(f.Value, Vector3.One) > 1e-8f)))
                     throw new InvalidDataException("双持求解暂不支持缩放动画 / Animated scale is not supported by dual solving.");
             }
-            return AnimationConverter.Bake(plan, AnimationExportEngine.ToCompatibilityAnimation(job),
+            var animation = AnimationExportEngine.ToCompatibilityAnimation(job);
+            if (!task.ApplySourceHandIk)
+            {
+                animation.EnableLeftHandIK = false;
+                animation.EnableRightHandIK = false;
+            }
+            return AnimationConverter.Bake(plan, animation,
                 AnimationExportEngine.ToIkSettings(request.Options.LeftHandIk, job.LeftIkTargetOverride),
                 AnimationExportEngine.ToIkSettings(request.Options.RightHandIk, job.RightIkTargetOverride), false, false, job.WeaponFollowMode, task.SourceMount);
         }

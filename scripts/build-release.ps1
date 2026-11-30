@@ -85,7 +85,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # .NET 11 supports compressed single-file bundles only for self-contained apps.
-# Keep this preview branch framework-dependent; the distribution ZIP still
+# Keep the WPF build framework-dependent. The distribution ZIP still
 # provides outer compression and the Desktop Runtime remains external.
 dotnet publish $uiProject `
     -c Release `

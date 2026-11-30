@@ -31,7 +31,7 @@ namespace Alchemist.UI
         public string FileVersion { get; } = typeof(MainViewModel).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)
-            ?? "1.2.0-preview.1";
+            ?? "Unknown";
         public AnimationConverter Converter { get; set; } = new();
         public MVVMItemList<Animation> Animations { get; set; } = [];
         public MVVMItemList<Part> Parts { get; set; } = [];

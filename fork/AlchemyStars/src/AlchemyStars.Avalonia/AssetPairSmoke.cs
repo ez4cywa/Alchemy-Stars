@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Security.Cryptography;
 using Cast.NET;
 using Cast.NET.Nodes;
@@ -20,20 +21,22 @@ internal static class AssetPairSmoke
     {
         try
         {
-            if (args.Length != 4)
-                throw new ArgumentException("--asset-pair-smoke <hands.cast> <weapon.cast> <animation.cast> <output folder>");
+            if (args.Length is < 4 or > 6 || (args.Length == 6 && args[5] != "--fbx"))
+                throw new ArgumentException("--asset-pair-smoke <hands.cast> <weapon.cast> <animation.cast> <output folder> [right-animation.cast [--fbx]]");
             var hands = Path.GetFullPath(args[0]);
             var weapon = Path.GetFullPath(args[1]);
             var animation = Path.GetFullPath(args[2]);
             var output = Path.GetFullPath(args[3]);
-            foreach (var input in new[] { hands, weapon, animation })
+            var rightAnimation = args.Length >= 5 ? Path.GetFullPath(args[4]) : animation;
+            var inputs = new[] { hands, weapon, animation, rightAnimation }.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            foreach (var input in inputs)
                 if (!File.Exists(input)) throw new FileNotFoundException("Input asset is missing", input);
             Directory.CreateDirectory(output);
-            foreach (var input in new[] { hands, weapon, animation })
+            foreach (var input in inputs)
                 if (output.Equals(input, StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("Output folder must not be an input asset.");
 
-            var hashes = new[] { hands, weapon, animation }.ToDictionary(path => path, path => SHA256.HashData(File.ReadAllBytes(path)));
+            var hashes = inputs.ToDictionary(path => path, path => SHA256.HashData(File.ReadAllBytes(path)));
             var translator = new Graphics3DTranslatorFactory().WithDefaultTranslators();
             var sourceClip = translator.Load<SkeletonAnimation>(animation);
             // The RedFox CAST translator does not populate Framerate; read the
@@ -71,9 +74,9 @@ internal static class AssetPairSmoke
             var blendFrames = VerifyBlendPipeline(store, hands, weapon, animation, output, mount,
                 handsClassification.Kind, weaponClassification.Kind,
                 handsVertices + weaponVertices, handsBones + weaponBones, expectedFrames);
-            var dualFrames = VerifyAttachedDualPipeline(hands, weapon, animation, output, mount,
+            var dualFrames = VerifyAttachedDualPipeline(hands, weapon, animation, rightAnimation, output, mount,
                 handsClassification.Kind, weaponClassification.Kind,
-                handsVertices + 2 * weaponVertices, expectedFrames);
+                handsVertices + 2 * weaponVertices, expectedFrames, args.Length == 6);
 
             Require(dualFrames == blendFrames,
                 $"both pipelines must bake the same clip length, blend {blendFrames} vs dual {dualFrames}.");
@@ -133,15 +136,15 @@ internal static class AssetPairSmoke
     }
 
     /// <summary>Duplicates the weapon onto both mounts the way the Dual page does.</summary>
-    private static int VerifyAttachedDualPipeline(string hands, string weapon, string animation,
+    private static int VerifyAttachedDualPipeline(string hands, string weapon, string animation, string rightAnimation,
         string output, string mount, ModelPartKind handsKind, ModelPartKind weaponKind,
-        int expectedVertices, int expectedFrames)
+        int expectedVertices, int expectedFrames, bool withFbx)
     {
         var document = new WorkspaceDocument { OutputFormat = ".cast" };
         document.Parts.Add(new WorkspacePart { FilePath = hands, Type = handsKind });
         document.Parts.Add(new WorkspacePart { FilePath = weapon, Type = weaponKind, ParentBoneTag = mount });
-        var left = new WorkspaceAnimation { Name = animation, EnableLeftHandIK = false, EnableRightHandIK = false };
-        var right = new WorkspaceAnimation { Name = animation, EnableLeftHandIK = false, EnableRightHandIK = false };
+        var left = new WorkspaceAnimation { Name = animation };
+        var right = new WorkspaceAnimation { Name = rightAnimation };
         document.Animations.Add(left);
         document.Animations.Add(right);
         var task = new WorkspaceDualAnimation
@@ -153,10 +156,19 @@ internal static class AssetPairSmoke
             OutputFolder = output,
             SourceMount = mount,
             ExportWeaponModels = true,
+            ApplySourceHandIk = false,
         };
         document.DualAnimations.Add(task);
+        var store = new WorkspaceProjectStore();
+        var project = Path.Combine(output, "asset_pair_dual.aprj");
+        store.Save(document, project);
+        document = store.Load(project);
+        task = document.DualAnimations.Single();
+        Require(!task.ApplySourceHandIk && document.Animations.All(a => a.EnableLeftHandIK && a.EnableRightHandIK),
+            "Disabling dual hand IK must survive project reload and preserve source task settings.");
 
-        var result = new DualWieldEngine().Export(document, task);
+        var engine = new DualWieldEngine();
+        var result = engine.Export(document, task);
         Require(File.Exists(result.OutputFile) && new FileInfo(result.OutputFile).Length > 0, "the dual export is missing or empty.");
         Require(result.ModelFile is not null && File.Exists(result.ModelFile), "the dual companion model is missing.");
 
@@ -195,6 +207,39 @@ internal static class AssetPairSmoke
         var rightSuffix = names.Count(name => name.EndsWith("__right", StringComparison.OrdinalIgnoreCase));
         Require(leftSuffix > 0 && leftSuffix == rightSuffix,
             $"both hands must carry the same weapon branch, saw {leftSuffix} left and {rightSuffix} right bones.");
+        if (!string.Equals(animation, rightAnimation, StringComparison.OrdinalIgnoreCase))
+        {
+            var translator = new Graphics3DTranslatorFactory().WithDefaultTranslators();
+            var baked = translator.Load<SkeletonAnimation>(result.OutputFile);
+            CombinedDualSmoke.VerifyWeightedBones(document, task, merged, baked, translator, result.FrameCount);
+            foreach (var (path, wrist) in new[] { (animation, "j_wrist_le"), (rightAnimation, "j_wrist_ri") })
+            {
+                var source = translator.Load<SkeletonAnimation>(path).Targets.Single(t => t.BoneName == wrist);
+                var actual = baked.Targets.Single(t => t.BoneName == wrist);
+                for (var frame = 0; frame < result.FrameCount; frame++)
+                    Require(1 - MathF.Abs(Quaternion.Dot(Quaternion.Normalize(source.SampleRotation(frame)),
+                        Quaternion.Normalize(actual.SampleRotation(frame)))) < 1e-5f,
+                        $"Authored wrist rotation changed: {wrist}, frame {frame}.");
+            }
+            Console.WriteLine("PASS both weapons' skinned bone transforms at every frame");
+            task.OutputFolder = Path.Combine(output, "preview");
+            var preview = engine.Export(document, task, preview: true);
+            var scene = CastPreviewScene.Load(preview.OutputFile);
+            Require(scene.FrameCount == expectedFrames && scene.VertexCount == expectedVertices, "Dual preview lost geometry or frames.");
+            task.OutputFolder = output;
+            document.OutputFormat = ".smd";
+            var smd = engine.Export(document, task);
+            Require(File.ReadLines(smd.OutputFile).Count(line => line.StartsWith("time ", StringComparison.Ordinal)) == expectedFrames,
+                "SMD export changed the processed duration.");
+            if (withFbx)
+            {
+                document.OutputFormat = ".fbx";
+                var fbx = engine.Export(document, task);
+                Require(File.ReadAllBytes(fbx.OutputFile).AsSpan().StartsWith("Kaydara FBX Binary"u8),
+                    "Dual export did not produce a binary FBX.");
+            }
+            Console.WriteLine("PASS authored wrist rotations, project reload, preview geometry and SMD frame count");
+        }
         return result.FrameCount;
     }
 

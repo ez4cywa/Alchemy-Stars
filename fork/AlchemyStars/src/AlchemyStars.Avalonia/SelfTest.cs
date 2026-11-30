@@ -103,6 +103,7 @@ internal static partial class SelfTest
             try
             {
                 ProjectStorageSmoke.Run(testDirectory);
+                VerifyAkimboPairing(engine, testDirectory);
                 CastAxisSmoke.Run(testDirectory);
                 SingleAnimationExportSmoke.RunAsync(testDirectory).GetAwaiter().GetResult();
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
@@ -530,6 +531,26 @@ internal static partial class SelfTest
         Require(!vm.HasSavedArms && new ApplicationPreferencesStore(path).Snapshot().SavedArmsPath == string.Empty,
             "Forget arms did not persist.");
         Console.WriteLine("Remembered arms: import, first-only, restart/new, existing project, off, forget, manual type and missing file PASS");
+    }
+
+    private static void VerifyAkimboPairing(AnimationExportEngine engine, string directory)
+    {
+        using var vm = new MainWindowViewModel(engine, new WorkspaceProjectStore(),
+            new ApplicationPreferencesStore(Path.Combine(directory, "akimbo-settings.json")), new SelfTestFilePicker());
+        foreach (var stem in new[] { "rex_vm_kilo5_akimbo_r_reload", "rex_vm_kilo5_akimbo_l_reload", "scarab_l_reload", "scarab_r_reload" })
+            vm.Animations.Add(new WorkspaceAnimation { Name = Path.Combine(directory, stem + ".cast") });
+
+        vm.PairDualTasks();
+        vm.PairDualTasks();
+        Require(vm.DualAnimations.Count == 2, "Dual pairing did not group the sources or added duplicates.");
+        var akimbo = vm.DualAnimations.Single(task => task.Name.Contains("_akimbo_", StringComparison.Ordinal));
+        Require(akimbo.LeftAnimationId == vm.Animations[1].Id && akimbo.RightAnimationId == vm.Animations[0].Id,
+            "Akimbo pairing swapped the left and right sources.");
+        Require(!akimbo.ApplySourceHandIk && vm.DualAnimations.Single(task => task != akimbo).ApplySourceHandIk,
+            "Akimbo and legacy pairs must retain their respective hand IK defaults.");
+        Require(vm.Animations.All(animation => animation.EnableLeftHandIK && animation.EnableRightHandIK),
+            "Pairing changed IK options on the source tasks.");
+        Console.WriteLine("Akimbo pairing: correct sides, authored hand defaults and legacy defaults PASS");
     }
 
     private sealed class SelfTestFilePicker : IWorkspaceFilePicker

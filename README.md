@@ -2,16 +2,15 @@
 
 # Alchemy Stars
 
-> **Avalonia AOT preview branch:** this test line targets .NET 11 Preview 7, Avalonia 12.1.2 and preview version `1.3.0-preview.36`. The complete desktop workflow now runs as a self-contained Native AOT application. Production remains v1.1.9 on `main`; the existing WPF application is still the stable baseline until .NET 11 GA. Do not distribute this build as a stable release.
+> **1.4.0 stable** brings the preview.36 Avalonia workbench to .NET 11 GA and supports MW4 Kilo5 dual-wield reloads. The Windows x64 Native AOT package runs without a separate .NET installation.
 
-Development changes: [preview.36](docs/releases/1.3.0-preview.36.zh-CN.md) adapts the original appearance into a Linear-inspired workbench and protects project loading and preference recovery. The [design contract](DESIGN.md) records the chosen reference and compatibility rules; the [engineering workflow (Chinese)](docs/engineering-workflow.zh-CN.md) covers repeatable checks and version configuration.
+The Linear workbench, integrated app menu and ModelMergerGUI 2.5.0 tools carry forward from preview.36. [Design contract](DESIGN.md) · [Model merger guide](docs/model-merger.zh-CN.md)
 
-Published preview: [preview.36 notes (Chinese)](docs/releases/1.3.0-preview.36.zh-CN.md) covers the Linear workbench, project/preference protection and verified UI compatibility. It also includes the collapsible sidebar groups, integrated app menu and ModelMergerGUI 2.5.0 engine with arm + weapon assembly and conflict-safe output naming. See the [Model merger guide (Chinese)](docs/model-merger.zh-CN.md).
-See the [Avalonia preview quick guide](docs/avalonia-aot-user-guide.md), [migration report](docs/avalonia-aot-migration.md) and [.NET 11 preview compatibility report](docs/dotnet11-preview.md).
+[1.4.0 release notes](docs/releases/1.4.0.zh-CN.md) · [Quick guide](docs/avalonia-aot-user-guide.md) · [Engineering workflow](docs/engineering-workflow.zh-CN.md)
 
-This preview adds attached dual-wield composition and Blender 4.3 FBX conversion. See the [dual-wield workflow and current limits (Chinese)](docs/dual-wield.zh-CN.md).
+Pair the two MW4 reload clips in **Dual merge**. The paired task keeps the authored hand motion by default. [Dual-wield guide](docs/dual-wield.zh-CN.md)
 
-Alchemy Stars (炼金之星) is a production-focused improvement of [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) for Windows, first-person CAST weapon assets, and Autodesk Maya 2025. The stable line retains Alchemist's WPF interface, while this test branch moves the complete workflow to Avalonia and Native AOT without forking the proven RedFox animation pipeline.
+Alchemy Stars (炼金之星) edits and exports first-person CAST animations on Windows. The Avalonia workbench uses the RedFox animation pipeline from [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist).
 
 The maintained source lives in `fork/AlchemyStars` and pins the matching RedFox revision to keep builds reproducible. The earlier standalone rewrite remains preserved on the `independent-rewrite-v1` branch and is no longer the active implementation.
 
@@ -23,7 +22,7 @@ Actual Native AOT window with a loaded Hawk CAST, in English/light mode. The [Ch
 
 ## Improvements over upstream Alchemist
 
-| Area | Upstream Alchemist | Alchemy Stars 1.1.9 |
+| Area | Upstream Alchemist | Alchemy Stars 1.4.0 |
 | --- | --- | --- |
 | Maya model and animation | Import behavior can leave duplicate skeletons or lose weapon motion | Uses hierarchy-aware bone identities, remaps skin weights, and emits one baked animation per file |
 | Output formats | Primarily CAST / SEAnim | Adds real FBX and native SMD while retaining CAST / SEAnim |
@@ -62,9 +61,9 @@ Alchemy Stars keeps the upstream animation-layer concepts intact. Attribution an
 
 ## Download and use
 
-Download and fully extract the [preview.36 ZIP](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.36), then run `AlchemyStars.Avalonia.exe`. Keep its native DLLs and `Converters` folder together; no .NET or Rust installation is required.
+Fully extract the Windows x64 ZIP and run `AlchemyStars.Avalonia.exe`. Keep the native DLLs and `Converters` folder together. [Download v1.4.0](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0)
 
-For the WPF stable line, use [v1.1.9](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) and run `Alchemy Stars.exe`. The stable package does not include the preview-only Model merger, ammunition filling or COD database workspaces.
+The legacy WPF package remains available from the [v1.1.9 release](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9).
 
 The app starts with an empty batch. Use the toolbar buttons, the folder buttons beside path fields, or the context menus to select assets with the system file browser. Existing path boxes remain editable: type or paste a path, or drop a CAST file directly on its intended field. Dropping a file on an output-folder field uses that file's containing directory.
 
@@ -113,7 +112,7 @@ The generated report is `fork/AlchemyStars/output/sat_vm_ar_hawk_sprint_alchemy_
 
 ## Build and validation
 
-This preview branch requires .NET SDK `11.0.100-preview.7.26381.103` to build. `verify-avalonia-aot.ps1` produces a self-contained `win-x64` Native AOT package, so that test executable does not require a separately installed .NET runtime; Maya itself is still not bundled and remains required for FBX conversion. Stable users should continue using v1.1.9 from `main` with the .NET 9 Desktop Runtime until the .NET 11 GA gate is passed.
+Build with .NET SDK `11.0.100` or a compatible stable patch from the same feature band. The optional WPF build requires .NET 11 Desktop Runtime (Windows x64). [Microsoft .NET 11 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 
 ```powershell
 .\scripts\run-tests.ps1
@@ -122,7 +121,6 @@ This preview branch requires .NET SDK `11.0.100-preview.7.26381.103` to build. `
 
 `run-tests.ps1` builds the stable WPF baseline and runs the Maya-backed conversion regressions. `verify-avalonia-aot.ps1` publishes the trimmed native application, runs its AOT contract/project export checks, starts a real Win32 window, validates Windows UI Automation names/focus/target bounds, and renders all five pages plus a centered dialog at the 900 × 600 minimum size.
 
-Every functional preview change increments the prerelease revision; this preview version is `1.3.0-preview.36`. The stable release remains `1.1.9`.
 
 To check one arms + weapon pair against both the animation-blend and the attached dual-wield pipelines, pass the three real assets (they are never committed as fixtures):
 

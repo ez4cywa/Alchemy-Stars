@@ -1,6 +1,6 @@
 # 构建与验证工作流
 
-适用于 `codex/avalonia-aot`。从 preview.35 起，原生产物目录包含完整版本号，例如 `output/avalonia-aot-1.3.0-preview.35`。
+适用于 Avalonia 正式版。原生产物目录包含完整版本号，例如 `output/avalonia-aot-1.4.0`。
 
 ## 先跑快速工程回归
 
@@ -14,7 +14,7 @@
 
 ## 构建和验证原生程序
 
-需要 Windows x64、`global.json` 指定的 .NET SDK、Rust MSVC 工具链、Visual Studio C++ 构建工具及完整 Git 子模块。脚本优先使用仓库 `output/dotnet-sdk/dotnet.exe`，否则使用 PATH 中的 `dotnet`。
+需要 Windows x64、`global.json` 指定的正式 .NET SDK、Rust MSVC 工具链、Visual Studio C++ 构建工具及 Git 子模块。脚本使用 PATH 中的 `dotnet`。
 
 ```powershell
 git submodule update --init --recursive
@@ -35,7 +35,7 @@ $exe = Join-Path $build.PublishDirectory 'AlchemyStars.Avalonia.exe'
 & $exe
 ```
 
-启动检查仍支持显式 `-PublishDirectory`。只在 `fork/AlchemyStars/BuildVersion.props` 更新 `Version`：Avalonia 和 Engine 导入该文件，Engine 公开常量由构建生成，界面、更新判断和脚本使用同一版本。WPF 与固定版本 RedFox 的配置独立。
+启动检查支持显式 `-PublishDirectory`。在 `fork/AlchemyStars/BuildVersion.props` 更新 `Version`。Avalonia、Engine 和 WPF 共用该文件。Engine 公开常量由构建生成，界面、更新判断和脚本使用同一版本。RedFox 采用固定上游版本。
 
 ## 本地打包
 

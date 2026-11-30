@@ -21,12 +21,14 @@ public sealed partial class UiText
     public string DualRight => L("右侧动画任务", "Right animation task");
     public string DualEditLeft => L("编辑左侧动画", "Edit left source");
     public string DualEditRight => L("编辑右侧动画", "Edit right source");
+    public string DualApplySourceHandIk => L("应用来源任务的手部 IK", "Apply source hand IK");
+    public string DualApplySourceHandIkHelp => L("MW4 双持换弹已有手部动作。关闭此项可保留原始动作。", "MW4 akimbo reloads already animate the hands. Turn off to keep the authored motion.");
     public string DualName => L("双持输出名称", "Dual output name");
     public string DualLeftMount => L("左武器挂点", "Left weapon mount");
     public string DualRightMount => L("右武器挂点", "Right weapon mount");
     public string DualSourceMount => L("源动作武器挂点", "Source weapon mount");
     public string DualHelp => L("选择一个手臂和一个武器模型，并按模型内容选择处理模式。左右任务的姿势、叠加层和 IK 会先独立处理，再组装左右武器。", "Choose one hands model and one weapon model, then select the matching model mode. Source poses, layers and IK are processed before assembling the two weapons.");
-    public string DualTimingHelp => L("左右任务须使用相同帧率和处理后帧数。公共骨骼使用右侧任务，双持始终全骨骼烘焙。", "Source frame rates and processed durations must match. Shared bones use the right task; dual output always bakes all bones.");
+    public string DualTimingHelp => L("左右动作统一为 30 FPS，处理后帧数须一致。公共骨骼采用右侧任务。", "Both clips are sampled at 30 FPS and must have matching processed lengths. Shared bones use the right task.");
     public string DualPairHelp => L("在动画栏目导入左右文件，再按共同前缀和 _l_ / _r_ 动作名配对。", "Import sources in Animations, then pair matching prefixes and _l_ / _r_ action names.");
     public string DualPairResult => L("新建 {0} 个双持任务；{1} 组缺少一侧动画。", "Created {0} dual tasks; {1} groups are missing one side.");
     public string DualAmbiguousPairs => L("存在重复的左右来源，请删除重复动画任务后重试。", "Duplicate source tasks make pairing ambiguous. Remove duplicates first.");

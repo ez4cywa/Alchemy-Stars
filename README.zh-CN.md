@@ -2,16 +2,15 @@
 
 # Alchemy Stars（炼金之星）
 
-> **Avalonia AOT 预览测试分支：** 本测试线使用 .NET 11 Preview 7、Avalonia 12.1.2，预览版本为 `1.3.0-preview.36`，完整桌面工作流已可作为自包含 Native AOT 程序运行。正式版仍是 `main` 上的 v1.1.9；在 .NET 11 GA 前，现有 WPF 程序仍是稳定基线，请勿把本分支构建作为稳定版分发。
+> **1.4.0 正式版** 从 preview36 升级至正式 .NET 11，支持 MW4 Kilo5 双持换弹。Windows x64 Native AOT 便携包解压即可运行，无需另装 .NET。
 
-开发改进见 [preview.36](docs/releases/1.3.0-preview.36.zh-CN.md)：原版外观调整为 Linear 工作台，补齐工程加载与设置恢复的存储保护。选定参考与兼容规则见 [设计约定](DESIGN.md)；版本配置和可重跑检查见 [工程工作流](docs/engineering-workflow.zh-CN.md)。
+延续 preview36 的 Linear 工作台、应用菜单和模型合并 2.5.0 功能。[设计约定](DESIGN.md) · [模型合并指南](docs/model-merger.zh-CN.md)
 
-已发布预览版：[preview.36 详细更新日志](docs/releases/1.3.0-preview.36.zh-CN.md)，包含 Linear 工作台、工程与偏好存储保护及界面兼容性验收，并保留可折叠侧栏、集成应用菜单、模型合并 2.5.0 引擎、手臂武器拼接与冲突区分命名。用法见 [模型合并工作区](docs/model-merger.zh-CN.md)。
-使用方法见 [Avalonia 预览版快速指南](docs/avalonia-aot-user-guide.zh-CN.md)；详细结果见 [Avalonia AOT 迁移报告](docs/avalonia-aot-migration.md)与 [.NET 11 Preview 兼容性报告](docs/dotnet11-preview.md)。
+[1.4.0 更新日志](docs/releases/1.4.0.zh-CN.md) · [快速指南](docs/avalonia-aot-user-guide.zh-CN.md) · [工程工作流](docs/engineering-workflow.zh-CN.md)
 
-本分支新增「双持动画」栏目和 Blender 4.3 FBX 转换，参见 [双持处理指南](docs/dual-wield.zh-CN.md)。可从一份手臂、一份武器模型和左右动画任务生成统一双持场景。
+导入 MW4 左右换弹动画后，在「双持合并」点击配对。配对后默认保留原始手部动作。[双持处理指南](docs/dual-wield.zh-CN.md)
 
-Alchemy Stars 是 [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) 的可用化改进版，面向 Windows、CAST 第一人称武器资产与 Autodesk Maya 2025。稳定版保留原版 Alchemist 的 WPF 界面；本测试分支在不分叉已验证 RedFox 动画管线的前提下，把完整工作流迁移到 Avalonia 与 Native AOT。
+Alchemy Stars 是面向 Windows 的第一人称 CAST 动画编辑与导出工具。Avalonia 工作台沿用 [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) 的 RedFox 动画管线。
 
 主源码位于 `fork/AlchemyStars`，固定使用与原项目同期的 RedFox 提交，避免上游变动破坏构建。先前的独立重写已保存在 Git 分支 `independent-rewrite-v1`，不再是当前实现。
 
@@ -25,7 +24,7 @@ Alchemy Stars 是 [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist) 
 
 Alchemy Stars 保留原版批处理、动画层、IK 与 RedFox 转换管线，在此基础上补齐面向实际 Maya 生产流程的闭环：
 
-| 对比项 | 原版 Alchemist | Alchemy Stars 1.1.9 |
+| 对比项 | 原版 Alchemist | Alchemy Stars 1.4.0 |
 | --- | --- | --- |
 | Maya 模型与动画 | 模型部件和动画的组合依赖导入行为，可能出现重复骨架或武器动画丢失 | 导出前按层级和绑定姿势区分同名骨骼，统一映射模型与蒙皮权重；每个文件只有一个已烘焙动画 |
 | 输出格式 | 主要为 CAST / SEAnim 管线 | 新增真实 FBX 与原生 SMD，并保留 CAST / SEAnim |
@@ -68,9 +67,9 @@ Alchemy Stars 保留原版批处理、动画层、IK 与 RedFox 转换管线，�
 
 ## 直接使用
 
-下载并完整解压 [preview.36 ZIP](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.3.0-preview.36)，运行 `AlchemyStars.Avalonia.exe`。请保留原生 DLL 与 `Converters` 目录，无需安装 .NET 或 Rust。
+下载并完整解压 Windows x64 ZIP，运行 `AlchemyStars.Avalonia.exe`。请保留原生 DLL 与 `Converters` 目录。[下载 v1.4.0](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.4.0)
 
-如需 WPF 稳定版，请下载 [v1.1.9](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) 并运行 `Alchemy Stars.exe`。稳定包不包含预览版的模型合并、弹匣填弹和 COD 武器库工作区。
+旧 WPF 程序仍可从 [v1.1.9 发布页](https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v1.1.9) 下载。
 
 程序以空白批处理启动。点击工具栏的动画与模型按钮，或使用每个路径字段右侧的文件夹按钮，通过系统文件浏览器选择文件；路径框也可直接输入或粘贴路径，并支持从资源管理器把 CAST 文件准确拖到目标路径框。向输出目录框拖入文件时会自动采用其所在目录；可选姿势文件旁的清除按钮可恢复为空。
 
@@ -121,7 +120,7 @@ Alchemy Stars 保留原版批处理、动画层、IK 与 RedFox 转换管线，�
 
 ## 构建与验证
 
-本预览分支需要 .NET SDK `11.0.100-preview.7.26381.103` 才能构建。`verify-avalonia-aot.ps1` 会生成自包含的 `win-x64` Native AOT 测试包，因此该测试程序不要求另装 .NET 运行时；Maya 不会打包进去，FBX 转换仍需本机 Maya。在通过 .NET 11 GA 门禁前，稳定用户应继续使用 `main` 分支的 v1.1.9 和 .NET 9 Desktop Runtime：
+构建需要正式 .NET SDK `11.0.100` 或同一功能带的兼容稳定补丁。可选的 WPF 构建需要 Windows x64 .NET 11 Desktop Runtime。[Microsoft .NET 11 下载](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 
 ```powershell
 .\scripts\run-tests.ps1
@@ -130,7 +129,6 @@ Alchemy Stars 保留原版批处理、动画层、IK 与 RedFox 转换管线，�
 
 `run-tests.ps1` 会编译稳定 WPF 基线并执行 Maya 转换回归。`verify-avalonia-aot.ps1` 会发布裁剪后的本机程序，执行 AOT 契约与标准工程导出，启动真实 Win32 窗口，通过 Windows UI Automation 检查控件名称、焦点和操作区，并在 900 × 600 最小尺寸渲染五个页面与居中对话框。
 
-项目约定每次功能性改动都迭代版本；当前预览版本为 `1.3.0-preview.36`，稳定版本仍为 `1.1.9`。
 
 要检查某组手臂 + 武器同时满足动画混合与挂点双持，直接传入三个真实素材（不会作为测试夹具提交）：
 

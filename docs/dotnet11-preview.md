@@ -1,4 +1,6 @@
-# .NET 11 Preview compatibility line
+# Historical .NET 11 Preview compatibility line
+
+This records the earlier WPF compatibility experiment. The [1.4.0 release notes](releases/1.4.0.zh-CN.md) cover the current Avalonia release built on the stable SDK.
 
 - Branch: `codex/dotnet11-preview`
 - Application version: `1.2.0-preview.1`

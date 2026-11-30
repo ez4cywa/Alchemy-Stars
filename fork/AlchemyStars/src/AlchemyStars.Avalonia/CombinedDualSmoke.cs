@@ -75,7 +75,7 @@ internal static class CombinedDualSmoke
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
     private static ModelNode Model(string path) => CastReader.Load(path).RootNodes.SelectMany(Walk).OfType<ModelNode>().Single();
-    private static void VerifyWeightedBones(WorkspaceDocument doc, WorkspaceDualAnimation task, ModelNode output,
+    internal static void VerifyWeightedBones(WorkspaceDocument doc, WorkspaceDualAnimation task, ModelNode output,
         SkeletonAnimation baked, Graphics3DTranslatorFactory translator, int frames)
     {
         var weapon = Model(doc.Parts.Single(p => p.Type == ModelPartKind.Weapon).FilePath).Skeleton!.Bones;

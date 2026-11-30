@@ -11,8 +11,7 @@ $build = Get-AvaloniaBuildConfiguration -RepositoryRoot $repositoryRoot
 $project = $build.ProjectPath
 $outputRoot = [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot 'output'))
 $publishDirectory = $build.PublishDirectory
-$bundledDotnet = Join-Path $repositoryRoot 'output\dotnet-sdk\dotnet.exe'
-$dotnet = if (Test-Path -LiteralPath $bundledDotnet) { $bundledDotnet } else { 'dotnet' }
+$dotnet = (Get-Command dotnet -ErrorAction Stop).Source
 function Assert-OutputChild([string]$Path) {
     if (-not $Path.StartsWith($outputRoot + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
         throw "Refusing to clean a path outside the repository output directory: $Path"

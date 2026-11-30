@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-11-30
+
+- Promoted the preview.36 Avalonia workbench to stable using .NET SDK 11.0.100.
+- Added an IK option per dual-wield task. Auto-paired `_akimbo_l_` and `_akimbo_r_` clips keep authored hand motion by default.
+- Verified the MW4 Kilo5 reload pair, independent weapon tracks, matching bound CAST model and SMD export.
+
 ## 1.3.0-preview.36 — 2026-10-15 (Linear workbench and storage protection)
 
 - Adapt the original appearance to the user-selected Linear workbench reference: neutral light/dark surfaces, compact typography, restrained selection states and tintable line icons. Preserve the existing theme selector, custom theme JSON and saved `apple` / `modern-desktop` / `neumorphic` compatibility.

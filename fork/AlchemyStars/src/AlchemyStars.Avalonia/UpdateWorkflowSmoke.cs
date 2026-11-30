@@ -15,9 +15,9 @@ internal static class UpdateWorkflowSmoke
             entry.Write("test executable; never installed");
         var payload = buffer.ToArray();
         var digest = "sha256:" + Convert.ToHexString(SHA256.HashData(payload));
-        const string tag = "99.0.0-preview.1";
+        const string tag = "99.0.0";
         var releaseJson = $$"""
-            [{"draft":false,"prerelease":true,"tag_name":"v{{tag}}","html_url":"https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v{{tag}}",
+            [{"draft":false,"prerelease":false,"tag_name":"v{{tag}}","html_url":"https://github.com/ez4cywa/Alchemy-Stars/releases/tag/v{{tag}}",
             "assets":[{"name":"AlchemyStars-{{tag}}-win-x64.zip","browser_download_url":"https://github.com/ez4cywa/Alchemy-Stars/releases/download/v{{tag}}/AlchemyStars-{{tag}}-win-x64.zip","digest":"{{digest}}","size":{{payload.Length}}}]}]
             """;
         var exposeRelease = true;

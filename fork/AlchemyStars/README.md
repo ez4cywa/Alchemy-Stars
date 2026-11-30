@@ -2,7 +2,7 @@
 
 Alchemy Stars is a maintained, Maya-ready fork of [Scobalula/Alchemist](https://github.com/Scobalula/Alchemist). It retains the RedFox animation pipeline while adding deterministic view-hands/weapon skeleton merging, one-animation Maya CAST packaging, safe IK, layer offsets, DQS skinning, validation, published examples, and acceptance tests. The `codex/avalonia-aot` test branch contains the complete Avalonia Native AOT workflow; WPF v1.1.9 remains the stable baseline on `main` until .NET 11 GA.
 
-Open `AlchemyStars.slnx` with Visual Studio or build this test branch with the .NET 11 Preview SDK pinned by the repository `global.json`:
+Open `AlchemyStars.slnx` with Visual Studio or build with the stable .NET 11 SDK pinned by the repository `global.json`.
 
 ```powershell
 dotnet build .\AlchemyStars.slnx -c Release

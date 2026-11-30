@@ -244,7 +244,8 @@ $testSettingsPath = Join-Path ([System.IO.Path]::GetTempPath()) ("alchemy-stars-
 $env:ALCHEMY_STARS_SETTINGS_PATH = $testSettingsPath
 $process = Start-Process -FilePath $executable -PassThru -WindowStyle Hidden
 try {
-$expectedVersion = '1.2.0-preview.1'
+[xml]$versionMetadata = Get-Content -LiteralPath (Join-Path $projectRoot 'fork\AlchemyStars\BuildVersion.props') -Raw
+$expectedVersion = $versionMetadata.Project.PropertyGroup.Version
 
     if (-not $process.WaitForInputIdle(10000)) {
         throw 'Application did not become input-idle within 10 seconds.'
