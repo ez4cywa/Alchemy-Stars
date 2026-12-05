@@ -5,6 +5,8 @@ namespace AlchemyStars.Avalonia;
 
 internal static class Program
 {
+    internal static string? SmokeSettingsPath { get; private set; }
+    internal static string? HandCandidatesUiDirectory { get; private set; }
     internal static bool StartupSmokeRequested { get; private set; }
     internal static bool DesktopSmokeRequested { get; private set; }
     internal static bool AppearanceSmokeRequested { get; private set; }
@@ -30,6 +32,7 @@ internal static class Program
     internal static bool InspectorSmokeRequested { get; private set; }
     internal static bool WindowChromeSmokeRequested { get; private set; }
     internal static bool SharedBaseBatchSmokeRequested { get; private set; }
+    internal static bool DualFilePickerUiSmokeRequested { get; private set; }
     internal static bool CodWeaponDbUiSmokeRequested { get; private set; }
     internal static bool ModelMergerUiSmokeRequested { get; private set; }
     internal static string? ModelMergerPreviewUiPath { get; private set; }
@@ -39,6 +42,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        SmokeSettingsPath = GetOption(args, "--smoke-settings");
+        HandCandidatesUiDirectory = GetOption(args, "--hand-candidates-ui-smoke");
         if (args.Length > 0 && args[0] == "--apply-update") return UpdateInstaller.Run(args);
         if (args.Contains("--update-self-test", StringComparer.OrdinalIgnoreCase)) return UpdateSelfTest.Run();
         if (args.Contains("--update-helper-self-test", StringComparer.OrdinalIgnoreCase)) return UpdateSelfTest.RunHelper();
@@ -52,6 +57,10 @@ internal static class Program
             CultureInfo.CurrentUICulture = culture;
         }
 
+        if (GetOption(args, "--hand-memory-smoke") is { } memory)
+            return SelfTest.RunHandChoiceMemoryTests(memory);
+        if (GetOption(args, "--auto-hands-smoke") is { } hands)
+            return SelfTest.RunAutomaticHandsTests(hands, GetOption(args, "--real-animation"));
         if (args.Contains("--self-test", StringComparer.OrdinalIgnoreCase))
             return SelfTest.Run();
         if (args.Contains("--model-merger-preview-smoke", StringComparer.OrdinalIgnoreCase))
@@ -121,6 +130,7 @@ internal static class Program
         InspectorSmokeRequested = args.Contains("--inspector-smoke", StringComparer.OrdinalIgnoreCase);
         WindowChromeSmokeRequested = args.Contains("--window-chrome-smoke", StringComparer.OrdinalIgnoreCase);
         SharedBaseBatchSmokeRequested = args.Contains("--shared-base-batch-smoke", StringComparer.OrdinalIgnoreCase);
+        DualFilePickerUiSmokeRequested = args.Contains("--dual-file-picker-ui-smoke", StringComparer.OrdinalIgnoreCase);
         CodWeaponDbUiSmokeRequested = args.Contains("--cod-weapon-db-ui-smoke", StringComparer.OrdinalIgnoreCase);
         ModelMergerUiSmokeRequested = args.Contains("--model-merger-ui-smoke", StringComparer.OrdinalIgnoreCase);
         ModelMergerPreviewUiPath = GetOption(args, "--model-merger-preview-ui");

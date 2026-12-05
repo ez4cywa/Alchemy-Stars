@@ -65,6 +65,9 @@ internal static class ProjectStorageSmoke
         var originalPath = Path.Combine(folder, "original.aprj");
         store.Save(vm.Workspace, originalPath);
         vm.LoadProject(originalPath);
+        // Loading a legacy project initializes the local hand-choice metadata.
+        // Establish the migrated baseline before testing failed-load isolation.
+        vm.SaveProjectAsync(false).GetAwaiter().GetResult();
         var originalWorkspace = vm.Workspace;
         var originalSelection = vm.SelectedAnimation;
         var originalBytes = File.ReadAllBytes(originalPath);

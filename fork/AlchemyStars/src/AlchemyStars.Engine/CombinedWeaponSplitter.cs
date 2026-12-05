@@ -10,9 +10,9 @@ internal static class CombinedWeaponSplitter
     internal sealed record Result(byte[] Left, byte[] Right, string LeftBranch, string RightBranch);
 
     internal static Result Split(string path, string leftBranch, string rightBranch,
-        HashSet<string> leftTargets, HashSet<string> rightTargets)
+        HashSet<string> leftTargets, HashSet<string> rightTargets, byte[]? weaponSnapshot = null)
     {
-        var bytes = File.ReadAllBytes(path);
+        var bytes = weaponSnapshot ?? File.ReadAllBytes(path);
         var model = Read(bytes).RootNodes.SelectMany(Walk).OfType<ModelNode>().Single();
         var bones = model.Skeleton?.Bones ?? throw Error("模型没有骨架 / Model has no skeleton");
         var names = bones.Select(b => b.Name).ToArray();

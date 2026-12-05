@@ -100,6 +100,7 @@ internal static partial class SelfTest
             Directory.CreateDirectory(testDirectory);
             AnimationBlendTemplateSmoke.Run(testDirectory);
             OutputDirectorySmoke.RunAsync(testDirectory).GetAwaiter().GetResult();
+            DualFilePickerSmoke.RunAsync(testDirectory).GetAwaiter().GetResult();
             try
             {
                 ProjectStorageSmoke.Run(testDirectory);

@@ -87,23 +87,24 @@
         <StackPanel><TextBlock Text="{Binding Text.DualBranchRight}" Classes="field-label" TextWrapping="Wrap" /><TextBox Text="{Binding SelectedDual.RightWeaponBranch}" AutomationProperties.Name="{Binding Text.DualBranchRight}" /></StackPanel>
        </StackPanel>
       </StackPanel></Expander>
-      <Expander Classes="property-group" Header="{Binding Text.DualSources}" IsExpanded="True"><StackPanel Spacing="8" IsEnabled="{Binding HasSelectedDual}">
-      <StackPanel><TextBlock Text="{Binding Text.DualLeft}" Classes="field-label" />
-      <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
+      <Expander Classes="property-group" Header="{Binding Text.DualSources}" IsExpanded="True"><StackPanel Spacing="16" IsEnabled="{Binding HasSelectedDual}">
+      <TextBlock Text="{Binding Text.DualSourcesHelp}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+      <StackPanel Spacing="4"><TextBlock Text="{Binding Text.DualLeft}" Classes="field-label" />
       <ComboBox x:Name="LeftSourcePicker" ItemsSource="{Binding Animations}" SelectedItem="{Binding DualLeftSource, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualLeft}" ToolTip.Tip="{Binding DualLeftSource.Name}">
        <ComboBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceAnimation"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
       </ComboBox>
-      <Button Grid.Column="1" Classes="icon" Click="EditLeftClick" IsEnabled="{Binding DualLeftSource, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Text.DualEditLeft}" AutomationProperties.Name="{Binding Text.DualEditLeft}">
-       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="animation-library" />
-      </Button></Grid></StackPanel>
-      <StackPanel><TextBlock Text="{Binding Text.DualRight}" Classes="field-label" />
-      <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
+      <Grid ColumnDefinitions="*,8,*">
+       <Button x:Name="LeftSourceBrowse" Classes="secondary" Content="{Binding Text.DualChooseFile}" Click="ChooseLeftClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualChooseLeft}" />
+       <Button Grid.Column="2" IsEnabled="{Binding HasDualLeftSource}" Content="{Binding Text.DualEditLeft}" Click="EditLeftClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualEditLeft}" />
+      </Grid></StackPanel>
+      <StackPanel Spacing="4"><TextBlock Text="{Binding Text.DualRight}" Classes="field-label" />
       <ComboBox x:Name="RightSourcePicker" ItemsSource="{Binding Animations}" SelectedItem="{Binding DualRightSource, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualRight}" ToolTip.Tip="{Binding DualRightSource.Name}">
        <ComboBox.ItemTemplate><DataTemplate x:DataType="engine:WorkspaceAnimation"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
       </ComboBox>
-      <Button Grid.Column="1" Classes="icon" Click="EditRightClick" IsEnabled="{Binding DualRightSource, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Text.DualEditRight}" AutomationProperties.Name="{Binding Text.DualEditRight}">
-       <local:ThemedIcon Classes="product-icon" IsHitTestVisible="False" Glyph="animation-library" />
-      </Button></Grid></StackPanel>
+      <Grid ColumnDefinitions="*,8,*">
+       <Button x:Name="RightSourceBrowse" Classes="secondary" Content="{Binding Text.DualChooseFile}" Click="ChooseRightClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualChooseRight}" />
+       <Button Grid.Column="2" IsEnabled="{Binding HasDualRightSource}" Content="{Binding Text.DualEditRight}" Click="EditRightClick" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text.DualEditRight}" />
+      </Grid></StackPanel>
       <StackPanel Spacing="4">
        <CheckBox x:Name="ApplySourceHandIkCheckBox" MinHeight="44" IsChecked="{Binding SelectedDual.ApplySourceHandIk, Mode=TwoWay}"
                  Content="{Binding Text.DualApplySourceHandIk}" AutomationProperties.Name="{Binding Text.DualApplySourceHandIk}" />

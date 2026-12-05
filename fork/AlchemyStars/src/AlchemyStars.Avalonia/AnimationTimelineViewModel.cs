@@ -326,7 +326,11 @@ public sealed class AnimationTimelineViewModel : INotifyPropertyChanged, IDispos
         AnimationClipMetadata? metadata = null;
         try
         {
-            metadata = await Task.Run(() => AnimationClipMetadataReader.Read(sourcePath, item.TargetFramerate));
+            // Without a UI context (CLI validation), keep collection updates on
+            // the caller thread instead of resuming concurrently on the pool.
+            metadata = SynchronizationContext.Current is null
+                ? AnimationClipMetadataReader.Read(sourcePath, item.TargetFramerate)
+                : await Task.Run(() => AnimationClipMetadataReader.Read(sourcePath, item.TargetFramerate));
         }
         catch (Exception)
         {

@@ -21,14 +21,14 @@ internal sealed class SkeletonMergePlan
     public Dictionary<string, string> RightWeaponNames { get; } = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Identity> identities = [];
 
-    public static SkeletonMergePlan Build(IEnumerable<Part> parts, bool matchOldCallOfDuty, byte[]? weaponSnapshot = null, string outputAxis = "source")
+    public static SkeletonMergePlan Build(IEnumerable<Part> parts, bool matchOldCallOfDuty, byte[]? weaponSnapshot = null, string outputAxis = "source", byte[]? handsSnapshot = null)
     {
         var plan = new SkeletonMergePlan();
         plan.NormalizeInputAxes = outputAxis?.Trim().ToLowerInvariant() is "x" or "y" or "z";
         foreach (var part in PartOrdering.ForSkeletonMerge(parts))
         {
             var path = Path.GetFullPath(part.FilePath);
-            var snapshot = part.Type == PartType.Weapon && weaponSnapshot is not null ? weaponSnapshot : File.ReadAllBytes(path);
+            var snapshot = (part.Type == PartType.Weapon ? weaponSnapshot : part.Type == PartType.ViewHands ? handsSnapshot : null) ?? File.ReadAllBytes(path);
             using var stream = new MemoryStream(snapshot, writable: false);
             var cast = CastReader.Load(stream);
             if (plan.Sources.Count == 0) plan.UpAxis = CastCoordinateSystem.ResolveOutputAxis(outputAxis, cast);
@@ -48,14 +48,14 @@ internal sealed class SkeletonMergePlan
         return plan;
     }
 
-    public static SkeletonMergePlan BuildAttachedDual(Part hands, Part weapon, string leftMount, string rightMount, byte[]? leftSnapshot = null, byte[]? rightSnapshot = null, string outputAxis = "source")
+    public static SkeletonMergePlan BuildAttachedDual(Part hands, Part weapon, string leftMount, string rightMount, byte[]? leftSnapshot = null, byte[]? rightSnapshot = null, string outputAxis = "source", byte[]? handsSnapshot = null)
     {
         var plan = new SkeletonMergePlan();
         plan.NormalizeInputAxes = outputAxis?.Trim().ToLowerInvariant() is "x" or "y" or "z";
         void AddPart(Part part, string? side, Dictionary<string, string>? names)
         {
             var path = Path.GetFullPath(part.FilePath);
-            var snapshot = (side == "left" ? leftSnapshot : side == "right" ? rightSnapshot : null) ?? File.ReadAllBytes(path);
+            var snapshot = (side == "left" ? leftSnapshot : side == "right" ? rightSnapshot : handsSnapshot) ?? File.ReadAllBytes(path);
             using var stream = new MemoryStream(snapshot, writable: false);
             var cast = CastReader.Load(stream);
             if (plan.Sources.Count == 0) plan.UpAxis = CastCoordinateSystem.ResolveOutputAxis(outputAxis, cast);

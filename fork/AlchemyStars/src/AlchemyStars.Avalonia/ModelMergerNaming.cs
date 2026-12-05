@@ -88,6 +88,16 @@ public static class ModelMergerNaming
         return UniqueFileName(folder, $"{code}_filled.cast");
     }
 
+    /// <summary>Choose an unused output beside the input weapon CAST.</summary>
+    public static string FillOutputPath(string weaponPath)
+    {
+        if (string.IsNullOrWhiteSpace(weaponPath)) return string.Empty;
+        var fullPath = Path.GetFullPath(weaponPath);
+        var directory = Path.GetDirectoryName(fullPath)
+            ?? throw new ArgumentException("Weapon path has no directory.", nameof(weaponPath));
+        return Path.Combine(directory, FillOutputName(directory, fullPath));
+    }
+
     /// <summary>Default arm-assembly name: the weapon code with the viewhands suffix.</summary>
     public static string AssemblyOutputName(string folder, string weaponPath)
     {
