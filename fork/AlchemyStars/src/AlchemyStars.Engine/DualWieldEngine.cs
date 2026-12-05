@@ -32,18 +32,23 @@ public sealed class DualWieldEngine
 
     public DualWieldResult Export(WorkspaceDocument document, WorkspaceDualAnimation task, bool preview = false)
     {
+        return Export(document, task, preview, GetOutputFiles(document, task, preview));
+    }
+
+    public DualWieldResult Export(WorkspaceDocument document, WorkspaceDualAnimation task, bool preview, IReadOnlyList<string> outputs)
+    {
         var left = document.Animations.SingleOrDefault(a => a.Id == task.LeftAnimationId)
             ?? throw new InvalidDataException("左侧动画任务不存在 / Left animation task is missing.");
         var right = document.Animations.SingleOrDefault(a => a.Id == task.RightAnimationId)
             ?? throw new InvalidDataException("右侧动画任务不存在 / Right animation task is missing.");
         if (left.Id == right.Id) throw new InvalidDataException("请选择两个独立任务 / Select two different source tasks.");
-        if (document.Parts.Count != 2 || document.Parts.Count(p => p.Type == ModelPartKind.ViewHands) != 1
-            || document.Parts.Count(p => p.Type == ModelPartKind.Weapon) != 1)
-            throw new InvalidDataException("挂点模式需要一个手臂模型和一个武器模型 / Attached mode requires one hands model and one weapon model.");
+        var assembled = document.Parts.Count == 1;
+        if (!assembled && (document.Parts.Count != 2 || document.Parts.Count(p => p.Type == ModelPartKind.ViewHands) != 1
+            || document.Parts.Count(p => p.Type == ModelPartKind.Weapon) != 1))
+            throw new InvalidDataException("请选择一个已装配的手臂武器 CAST，或单独选择手臂和武器 / Select an assembled rig or separate hands and weapon models.");
         if (document.MatchOldCallOfDuty)
             throw new InvalidDataException("双持任务请关闭旧版 COD 兼容 / Disable legacy COD transforms for dual wield.");
-        var format = preview ? ".cast" : OutputFormats.Normalize(document.OutputFormat);
-        var outputs = GetOutputFiles(document, task, preview);
+        var format = Path.GetExtension(outputs[0]);
         foreach (var path in new[] { left, right }.SelectMany(a =>
             new[] { a.Name, a.LeftHandPoseFile, a.RightHandPoseFile }.Concat(a.Layers.Select(l => l.Name)))
             .Where(path => !string.IsNullOrWhiteSpace(path))) WorkspacePaths.RequireCastAnimation(path);
@@ -66,9 +71,11 @@ public sealed class DualWieldEngine
                 .Any(c => c.KeyPropertyName is "sx" or "sy" or "sz"))
                 throw new InvalidDataException("双持求解暂不支持缩放曲线 / Scale curves are not supported by dual solving.");
 
-        var hands = document.Parts.Single(p => p.Type == ModelPartKind.ViewHands);
-        var weapon = document.Parts.Single(p => p.Type == ModelPartKind.Weapon);
+        var hands = assembled ? document.Parts[0] : document.Parts.Single(p => p.Type == ModelPartKind.ViewHands);
+        var weapon = assembled ? document.Parts[0] : document.Parts.Single(p => p.Type == ModelPartKind.Weapon);
         if (!Enum.IsDefined(task.Mode)) throw new InvalidDataException("未知双持模式 / Unknown dual model mode.");
+        byte[]? handsSnapshot = null, weaponSnapshot = null;
+        if (assembled) (handsSnapshot, weaponSnapshot) = MountedWeaponSplitter.Split(hands.FilePath, task.SourceMount);
         CombinedWeaponSplitter.Result? split = null;
         if (task.Mode == DualModelMode.CombinedWeapons)
         {
@@ -85,13 +92,13 @@ public sealed class DualWieldEngine
             var automatic = string.IsNullOrEmpty(task.LeftWeaponBranch) || string.IsNullOrEmpty(task.RightWeaponBranch);
             split = CombinedWeaponSplitter.Split(weapon.FilePath, task.LeftWeaponBranch, task.RightWeaponBranch,
                 automatic ? Targets(left, "_l_") : new(StringComparer.OrdinalIgnoreCase),
-                automatic ? Targets(right, "_r_") : new(StringComparer.OrdinalIgnoreCase));
+                automatic ? Targets(right, "_r_") : new(StringComparer.OrdinalIgnoreCase), weaponSnapshot);
         }
         var h = new Part { FilePath = hands.FilePath, Type = PartType.ViewHands };
         var w = new Part { FilePath = weapon.FilePath, Type = PartType.Weapon, ParentBoneTag = task.SourceMount };
-        var leftPlan = SkeletonMergePlan.Build([h, w], false, split?.Left, document.OutputUpAxis);
-        var rightPlan = SkeletonMergePlan.Build([h, w], false, split?.Right, document.OutputUpAxis);
-        var finalPlan = SkeletonMergePlan.BuildAttachedDual(h, w, task.LeftMount, task.RightMount, split?.Left, split?.Right, document.OutputUpAxis);
+        var leftPlan = SkeletonMergePlan.Build([h, w], false, split?.Left ?? weaponSnapshot, document.OutputUpAxis, handsSnapshot);
+        var rightPlan = SkeletonMergePlan.Build([h, w], false, split?.Right ?? weaponSnapshot, document.OutputUpAxis, handsSnapshot);
+        var finalPlan = SkeletonMergePlan.BuildAttachedDual(h, w, task.LeftMount, task.RightMount, split?.Left ?? weaponSnapshot, split?.Right ?? weaponSnapshot, document.OutputUpAxis, handsSnapshot);
         if (task.LeftMount.Equals(task.RightMount, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("左右挂点必须不同 / Left and right mounts must differ.");
         foreach (var bone in finalPlan.Skeleton.Bones)
@@ -124,11 +131,13 @@ public sealed class DualWieldEngine
         }
         var leftClip = Bake(left, leftPlan);
         var rightClip = Bake(right, rightPlan);
-        var count = (int)leftClip.GetAnimationFrameCount();
-        if (count <= 0 || count != (int)rightClip.GetAnimationFrameCount())
+        var leftCount = (int)leftClip.GetAnimationFrameCount();
+        var rightCount = (int)rightClip.GetAnimationFrameCount();
+        var count = Math.Max(leftCount, rightCount);
+        if (leftCount <= 0 || rightCount <= 0)
             throw new InvalidDataException(IsChinese
-                ? $"左右处理结果帧数不同或为空。\n左侧：{Path.GetFileName(left.Name)} — {count} 帧\n右侧：{Path.GetFileName(right.Name)} — {(int)rightClip.GetAnimationFrameCount()} 帧\n\n请检查左右源动作长度，以及叠加层的起始偏移和长度，使处理后的总帧数一致。"
-                : $"Processed source durations differ or are empty.\nLeft: {Path.GetFileName(left.Name)} — {count} frames\nRight: {Path.GetFileName(right.Name)} — {(int)rightClip.GetAnimationFrameCount()} frames\n\nCheck source durations and layer offsets/durations so both processed tasks have the same frame count.");
+                ? $"左右处理结果为空。\n左侧：{Path.GetFileName(left.Name)} — {leftCount} 帧\n右侧：{Path.GetFileName(right.Name)} — {rightCount} 帧\n\n请检查左右源动作是否有效；较短的一侧会循环补齐到 {count} 帧。"
+                : $"Processed source animation is empty.\nLeft: {Path.GetFileName(left.Name)} — {leftCount} frames\nRight: {Path.GetFileName(right.Name)} — {rightCount} frames\n\nCheck that both source clips are valid; the shorter side is looped to {count} frames.");
         var skeleton = finalPlan.Skeleton;
         SkeletonBone Find(Skeleton s, string name) => s.Bones.SingleOrDefault(b => string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidDataException("挂点不存在 / Mount is missing: " + name);
@@ -144,7 +153,7 @@ public sealed class DualWieldEngine
         var baked = new SkeletonAnimation(task.Name, skeleton) { Framerate = WorkspacePaths.StandardAnimationFramerate, TransformType = TransformType.Absolute };
         for (var frame = 0; frame < count; frame++)
         {
-            Sample(leftClip, frame); Sample(rightClip, frame);
+            Sample(leftClip, frame % leftCount); Sample(rightClip, frame % rightCount);
             skeleton.InitializeAnimationTransforms();
             foreach (var index in finalPlan.Sources[0].BoneMap)
             {

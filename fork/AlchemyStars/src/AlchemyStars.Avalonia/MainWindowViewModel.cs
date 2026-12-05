@@ -43,16 +43,6 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     private string footerStatus;
     private readonly Dictionary<WorkspacePart, long> partSourceRequests = [];
     private long nextPartSourceRequest;
-    private readonly Dictionary<WorkspaceAnimation, AnimationBlendTemplateAnalysis> automaticHandDefaults = [];
-    private readonly HashSet<(WorkspaceAnimation Animation, string Property)> manualHandFields = [];
-    private bool applyingHandDefaults;
-    private void HandDefaultEdited(object? sender, PropertyChangedEventArgs e)
-    {
-        if (!applyingHandDefaults && sender is WorkspaceAnimation animation && e.PropertyName is
-            nameof(WorkspaceAnimation.LeftHandPoseFile) or nameof(WorkspaceAnimation.RightHandPoseFile)
-            or nameof(WorkspaceAnimation.LeftIKTargetBoneName) or nameof(WorkspaceAnimation.RightIKTargetBoneName))
-            manualHandFields.Add((animation, e.PropertyName));
-    }
     internal Func<string, Task<ModelPartClassification?>> PartClassifier { get; set; } = path => Task.Run(() => ClassifyPart(path));
 
     public MainWindowViewModel(
@@ -104,10 +94,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             UnwatchDualSources();
             partSourceRequests.Clear();
-            foreach (var item in automaticHandDefaults.Keys) item.PropertyChanged -= HandDefaultEdited;
-            automaticHandDefaults.Clear();
-            manualHandFields.Clear();
             workspace = value;
+            InitializeProjectHandChoices();
             selectedDual = null;
             WatchDualSources();
             OnPropertyChanged(nameof(Animations));
@@ -157,6 +145,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             OnPropertyChanged();
             OnPropertyChanged(nameof(CurrentProjectLabel));
             OnPropertyChanged(nameof(ProjectDisplayName));
+            OnPropertyChanged(nameof(ExportProjectName));
+            OnPropertyChanged(nameof(SelectedOutputDirectory));
             OnPropertyChanged(nameof(WindowTitle));
         }
     }
@@ -168,16 +158,30 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             if (!ReferenceEquals(selectedAnimation, value)) Preview.Clear();
             if (selectedAnimation is not null) selectedAnimation.PropertyChanged -= SelectedOutputChanged;
             selectedAnimation = value;
+            PrepareAnimationHandChoices(value);
             if (value is not null) value.PropertyChanged += SelectedOutputChanged;
             SelectedLayer = null; Timeline.SetAnimation(value);
             OnPropertyChanged(); OnPropertyChanged(nameof(HasSelectedAnimation)); OnPropertyChanged(nameof(SelectedOutputDirectory));
             OnPropertyChanged(nameof(CanExportSelectedAnimation));
+            RefreshHandCandidates();
         }
     }
-    public string SelectedOutputDirectory => HasUnifiedOutputDirectory ? UnifiedOutputDirectory : SelectedAnimation?.EffectiveOutputFolder ?? string.Empty;
+    public string SelectedOutputDirectory
+    {
+        get
+        {
+            if (SelectedAnimation is not { } animation) return string.Empty;
+            try { return ResolveBlendOutputDirectory(animation.Name, animation.OutputFolder); }
+            catch { return animation.OutputFolder; }
+        }
+    }
     private void SelectedOutputChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is WorkspaceAnimation animation) RememberHandChoice(animation, e.PropertyName);
         if (e.PropertyName is nameof(WorkspaceAnimation.Name) or nameof(WorkspaceAnimation.OutputFolder)) OnPropertyChanged(nameof(SelectedOutputDirectory));
+        if (e.PropertyName == nameof(WorkspaceAnimation.Name)) RefreshHandCandidates();
+        if (e.PropertyName is nameof(WorkspaceAnimation.LeftHandPoseFile) or nameof(WorkspaceAnimation.RightHandPoseFile)
+            or nameof(WorkspaceAnimation.LeftIKTargetBoneName) or nameof(WorkspaceAnimation.RightIKTargetBoneName)) RaiseHandSelections();
     }
     public WorkspacePart? SelectedPart
     {
@@ -337,29 +341,27 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         var added = 0;
         var normalized = NormalizeCastPaths(paths).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var templates = AnimationBlendTemplateAnalyzer.AnalyzeBatchWithModelParts(normalized, ModelPartSpecs());
+        WorkspaceAnimation? lastAdded = null;
         foreach (var template in templates)
         {
             var animation = new WorkspaceAnimation
             {
                 Name = template.BaseAnimationFile,
+                HandChoiceOverrides = HandChoiceFields.None,
                 OutputFolder = string.Empty,
-                EnableLeftHandIK = template.EnableLeftHandIK,
-                EnableRightHandIK = template.EnableRightHandIK,
-                LeftHandPoseFile = template.LeftHandPoseFile,
-                RightHandPoseFile = template.RightHandPoseFile,
-                LeftIKTargetBoneName = template.LeftIKTargetBoneName,
-                RightIKTargetBoneName = template.RightIKTargetBoneName,
+                EnableLeftHandIK = false,
+                EnableRightHandIK = false,
             };
             foreach (var layerPath in template.LayerFiles)
                 animation.Layers.Add(new WorkspaceLayer { Name = layerPath, Type = AnimationLayerKind.Additive });
+            ApplyHandChoices(animation);
             Animations.Add(animation);
-            automaticHandDefaults[animation] = template;
-            animation.PropertyChanged += HandDefaultEdited;
-            SelectedAnimation = animation;
+            lastAdded = animation;
             added++;
         }
         if (added > 0)
         {
+            SelectedAnimation = lastAdded;
             preferences.RememberDirectory("animation", SelectedAnimation?.Name);
             FooterStatus = string.Format(CultureInfo.CurrentCulture, Text.AnimationsAdded, added);
         }
@@ -447,6 +449,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         }
         if (added > 0)
         {
+            RefreshHandCandidates();
             preferences.RememberDirectory("layer", SelectedLayer?.Name);
             FooterStatus = string.Format(CultureInfo.CurrentCulture, Text.LayersAdded, added);
         }
@@ -465,9 +468,6 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             if (dual.LeftAnimationId == removedId) dual.LeftAnimationId = string.Empty;
             if (dual.RightAnimationId == removedId) dual.RightAnimationId = string.Empty;
         }
-        automaticHandDefaults.Remove(removed);
-        manualHandFields.RemoveWhere(field => ReferenceEquals(field.Animation, removed));
-        removed.PropertyChanged -= HandDefaultEdited;
         Animations.Remove(removed);
         SelectedAnimation = Animations.Count == 0 ? null : Animations[Math.Min(index, Animations.Count - 1)];
     }
@@ -488,6 +488,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
                 .Concat(animation.Layers.Select(layer => layer.Name)).Where(path => !string.IsNullOrWhiteSpace(path)))
                 WorkspacePaths.RequireCastAnimation(path);
             animation.Id = Guid.NewGuid().ToString("N");
+            animation.HandChoiceOverrides = HandChoiceFields.All;
             var originalName = animation.OutputName;
             var suffix = 1;
             while (Animations.Any(item => item.OutputName.Equals(animation.OutputName, StringComparison.OrdinalIgnoreCase)))
@@ -581,6 +582,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             WorkspacePaths.RequireCastAnimation(path);
             layer.Name = path;
+            RefreshHandCandidates();
         }
     }
 
@@ -866,29 +868,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         }
     }
 
-    private void RefreshForegripTemplateDefaults()
-    {
-        var items = Animations.Where(animation => WorkspacePaths.IsCastAnimationFile(animation.Name)).ToArray();
-        var analyses = AnimationBlendTemplateAnalyzer.AnalyzeBatchWithModelParts(items.Select(animation => animation.Name).ToArray(), ModelPartSpecs());
-        for (var index = 0; index < items.Length; index++)
-        {
-            var animation = items[index];
-            var analysis = analyses[index];
-            automaticHandDefaults.TryGetValue(animation, out var previous);
-            applyingHandDefaults = true;
-            if (!manualHandFields.Contains((animation, nameof(WorkspaceAnimation.LeftIKTargetBoneName))) && (string.IsNullOrWhiteSpace(animation.LeftIKTargetBoneName) || previous is not null && animation.LeftIKTargetBoneName == previous.LeftIKTargetBoneName))
-                animation.LeftIKTargetBoneName = analysis.LeftIKTargetBoneName;
-            if (!manualHandFields.Contains((animation, nameof(WorkspaceAnimation.RightIKTargetBoneName))) && (string.IsNullOrWhiteSpace(animation.RightIKTargetBoneName) || previous is not null && animation.RightIKTargetBoneName == previous.RightIKTargetBoneName))
-                animation.RightIKTargetBoneName = analysis.RightIKTargetBoneName;
-            if (!manualHandFields.Contains((animation, nameof(WorkspaceAnimation.LeftHandPoseFile))) && (string.IsNullOrWhiteSpace(animation.LeftHandPoseFile) || previous is not null && animation.LeftHandPoseFile == previous.LeftHandPoseFile))
-                animation.LeftHandPoseFile = analysis.LeftHandPoseFile;
-            if (!manualHandFields.Contains((animation, nameof(WorkspaceAnimation.RightHandPoseFile))) && (string.IsNullOrWhiteSpace(animation.RightHandPoseFile) || previous is not null && animation.RightHandPoseFile == previous.RightHandPoseFile))
-                animation.RightHandPoseFile = analysis.RightHandPoseFile;
-            automaticHandDefaults[animation] = analysis;
-            applyingHandDefaults = false;
-            if (previous is null) animation.PropertyChanged += HandDefaultEdited;
-        }
-    }
+    private void RefreshForegripTemplateDefaults() => RefreshHandCandidates();
 
     private void SelectedPartChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -925,6 +905,9 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         RefreshAppearanceLabel();
         RefreshUtilitySettings();
         RefreshOutputDirectorySettings();
+        OnPropertyChanged(nameof(HandCandidatesLabel));
+        OnPropertyChanged(nameof(HandCandidatesHint));
+        OnPropertyChanged(nameof(HandCandidatesStatus));
         RaiseUpdateState();
         OnPropertyChanged(nameof(CurrentProjectLabel));
         OnPropertyChanged(nameof(ProjectDisplayName));
@@ -1003,6 +986,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             Name = source.Name,
             OutputName = source.OutputName,
+            HandChoiceOverrides = source.HandChoiceOverrides,
             OutputFolder = source.OutputFolder,
             OutputFramerate = source.OutputFramerate,
             WeaponFollowMode = source.WeaponFollowMode,
@@ -1124,7 +1108,7 @@ public sealed partial class UiText
     public string LeftTargetOverride => L("左手目标覆盖", "Left target override");
     public string RightTargetOverride => L("右手目标覆盖", "Right target override");
     public string OutputName => L("输出名称", "Output name");
-    public string OutputFolder => L("输出目录（默认：源文件夹/output）", "Output folder (default: source folder/output)");
+    public string OutputFolder => L("输出根目录（按工程文件名建子目录）", "Output root (project subfolder)");
     public string Framerate => L("输出帧率", "Output framerate");
     public string FramerateHelp => L("默认 30，可填写大于 0 的数值。", "Default 30; enter any value greater than 0.");
     public string Layers => L("动画层", "Animation layers");

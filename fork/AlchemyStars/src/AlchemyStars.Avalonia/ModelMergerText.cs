@@ -61,7 +61,7 @@ yes|确认覆盖|Replace file|Remplacer le fichier|Заменить файл|Ree
 close|关闭|Close|Fermer|Закрыть|Cerrar
 ammo|弹匣装填|Ammunition filling|Remplissage des chargeurs|Заполнение магазинов|Rellenar cargadores
 weapon|武器 / 弹匣 CAST|Weapon / magazine CAST|Arme / chargeur CAST|Оружие / магазин CAST|Arma / cargador CAST
-ammunition|子弹 CAST（单个 tag_ammo 骨骼）|Ammunition CAST (single tag_ammo bone)|Munition CAST (un seul os tag_ammo)|Патрон CAST (одна кость tag_ammo)|Munición CAST (un hueso tag_ammo)
+ammunition|子弹 CAST（单骨骼，名称不限）|Ammunition CAST (one bone, any name)|Munition CAST (un seul os, nom libre)|Патрон CAST (одна кость, любое имя)|Munición CAST (un hueso, cualquier nombre)
 output|另存新文件|Save as a new file|Enregistrer un nouveau fichier|Сохранить в новый файл|Guardar como archivo nuevo
 inspect|识别骨骼|Analyze bones|Analyser les os|Анализ костей|Analizar huesos
 magazines|弹匣（默认仅装填第一组）|Magazines (first selected by default)|Chargeurs (premier sélectionné)|Магазины (по умолчанию первый)|Cargadores (primero por defecto)

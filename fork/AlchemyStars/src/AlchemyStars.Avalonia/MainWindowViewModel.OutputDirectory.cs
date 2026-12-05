@@ -35,29 +35,35 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(SelectedOutputDirectory));
     }
 
-    // Only export requests are redirected. Project fields and preview requests keep their own paths.
-    internal AnimationExportRequest ApplyUnifiedOutputDirectory(AnimationExportRequest request)
+    public string ExportProjectName
     {
-        var directory = UnifiedOutputDirectory;
-        return string.IsNullOrWhiteSpace(directory) ? request : request with
+        get
         {
-            Animations = request.Animations.Select(job => job with { OutputFolder = directory }).ToArray(),
-        };
+            if (string.IsNullOrWhiteSpace(CurrentProjectPath)) return "Untitled";
+            var invalid = Path.GetInvalidFileNameChars();
+            var stem = Path.GetFileNameWithoutExtension(CurrentProjectPath);
+            var name = new string(stem.Select(c => Array.IndexOf(invalid, c) >= 0 ? '_' : c).ToArray()).Trim().TrimEnd('.');
+            return string.IsNullOrWhiteSpace(name) ? "Untitled" : name;
+        }
     }
 
-    internal void ApplyDualOutputDirectory(WorkspaceDualAnimation[] snapshotTasks, bool preview, string cache)
+    internal string ResolveBlendOutputDirectory(string source, string configuredFolder) =>
+        Path.Combine(HasUnifiedOutputDirectory ? Path.GetFullPath(UnifiedOutputDirectory)
+            : WorkspacePaths.ResolveAnimationOutputFolder(source, configuredFolder), ExportProjectName);
+
+    internal AnimationExportRequest ApplyUnifiedOutputDirectory(AnimationExportRequest request) => request with
     {
-        var directory = preview ? cache : UnifiedOutputDirectory;
-        if (string.IsNullOrWhiteSpace(directory)) return;
-        foreach (var task in snapshotTasks) task.OutputFolder = directory;
-    }
+        Animations = request.Animations.Select(job => job with
+        { OutputFolder = ResolveBlendOutputDirectory(job.SourceFile, job.OutputFolder) }).ToArray(),
+    };
+
 }
 
 public sealed partial class UiText
 {
     public string UnifiedOutputDirectoryLabel => L("统一输出目录", "Unified output folder");
-    public string UnifiedOutputDirectoryHelp => L("选择后永久保存，所有普通动画和双持导出统一使用此目录。不会更改项目中原有目录；清除后恢复各条目的目录。预览不受影响。", "Saved across restarts and used for all animation and dual-wield exports. Project folders stay unchanged; clearing restores each item's folder. Previews are unaffected.");
-    public string NoUnifiedOutputDirectory => L("未设置，使用各条目的输出目录。", "Not set; use each item's output folder.");
+    public string UnifiedOutputDirectoryHelp => L("动画混合和双持均在输出根目录下按工程文件名建立子目录。清除后使用各条目的输出根目录。未保存工程使用 Untitled。预览仍使用缓存。", "Animation blend and dual exports create a subfolder named after the project. Clear to use each item's output root. Unsaved projects use Untitled. Previews still use their cache.");
+    public string NoUnifiedOutputDirectory => L("未设置，将在各条目的输出根目录下建立工程子目录。", "Uses a project subfolder under each item's output root.");
     public string ChooseUnifiedOutputDirectory => L("选择统一目录…", "Choose unified folder…");
     public string ClearUnifiedOutputDirectory => L("清除统一目录", "Clear unified folder");
 }

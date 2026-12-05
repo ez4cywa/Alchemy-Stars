@@ -9,10 +9,13 @@ public partial class DualWieldView : UserControl
     internal Grid EditorGrid => DualEditor;
     internal void VerifySourceSelection()
     {
-        if (LeftSourcePicker.SelectedIndex != ViewModel.DualLeftIndex || RightSourcePicker.SelectedIndex != ViewModel.DualRightIndex)
-            throw new InvalidOperationException($"Dual source selectors mismatch: UI {LeftSourcePicker.SelectedIndex}/{RightSourcePicker.SelectedIndex}, VM {ViewModel.DualLeftIndex}/{ViewModel.DualRightIndex}, counts {LeftSourcePicker.ItemCount}/{RightSourcePicker.ItemCount}.");
-        if (ViewModel.DualLeftIndex >= 0 && LeftSourcePicker.SelectedItem is not WorkspaceAnimation)
-            throw new InvalidOperationException("Dual source selector has no visible label.");
+        if (DataContext is not MainWindowViewModel viewModel)
+            throw new InvalidOperationException($"DualWieldView has unexpected DataContext {DataContext?.GetType().FullName ?? "null"}.");
+        if (LeftSourcePicker is null || RightSourcePicker is null)
+            throw new InvalidOperationException("Dual source pickers are missing from the visual tree.");
+        if (!ReferenceEquals(LeftSourcePicker.SelectedItem, viewModel.DualLeftSource)
+            || !ReferenceEquals(RightSourcePicker.SelectedItem, ViewModel.DualRightSource))
+            throw new InvalidOperationException("Dual source pickers do not match the selected animation tasks.");
     }
     internal void VerifySourceInteraction()
     {
@@ -24,18 +27,12 @@ public partial class DualWieldView : UserControl
             DualModePicker.SelectedIndex = 1 - mode;
             if (selected.ModeIndex != 1 - mode) throw new InvalidOperationException("Dual mode selector did not update task.");
             DualModePicker.SelectedIndex = mode;
-            var original = selected.ExportWeaponModels;
-            ExportModelsSwitch.IsChecked = !original;
-            if (selected.ExportWeaponModels == original) throw new InvalidOperationException("Model export switch did not update the task.");
-            ExportModelsSwitch.IsChecked = original;
         }
         if (selected is null || ViewModel.Animations.Count < 3) return;
-        var originalIndex = LeftSourcePicker.SelectedIndex;
-        var replacement = (originalIndex + 2) % ViewModel.Animations.Count;
-        LeftSourcePicker.SelectedIndex = replacement;
-        if (selected.LeftAnimationId != ViewModel.Animations[replacement].Id)
-            throw new InvalidOperationException("Selecting a dual source did not update the task reference.");
-        LeftSourcePicker.SelectedIndex = originalIndex;
+        var originalId = selected.LeftAnimationId;
+        ViewModel.DualLeftSource = ViewModel.Animations.First(a => a.Id != originalId);
+        VerifySourceSelection();
+        selected.LeftAnimationId = originalId;
         if (ViewModel.DualAnimations.Count > 1)
         {
             ViewModel.SelectedDual = ViewModel.DualAnimations.First(t => t != selected);
@@ -66,6 +63,8 @@ public partial class DualWieldView : UserControl
     private async void ExportAllClick(object? sender, RoutedEventArgs e) => await ViewModel.ProcessDualAsync(false, true);
     private async void FolderClick(object? sender, RoutedEventArgs e) => await ViewModel.SetDualOutputAsync();
     private async void AllFolderClick(object? sender, RoutedEventArgs e) => await ViewModel.SetDualOutputAsync(true);
+    private async void ChooseLeftClick(object? sender, RoutedEventArgs e) => await ViewModel.ChooseDualSourceAsync(true);
+    private async void ChooseRightClick(object? sender, RoutedEventArgs e) => await ViewModel.ChooseDualSourceAsync(false);
     private void EditLeftClick(object? sender, RoutedEventArgs e) => Edit(ViewModel.DualLeftSource);
     private void EditRightClick(object? sender, RoutedEventArgs e) => Edit(ViewModel.DualRightSource);
     private void Edit(WorkspaceAnimation? source)

@@ -16,7 +16,8 @@ public sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var preferences = new ApplicationPreferencesStore();
+            var preferences = Program.SmokeSettingsPath is { } smokeSettings
+                ? new ApplicationPreferencesStore(smokeSettings) : new ApplicationPreferencesStore();
             var mainWindow = new MainWindow();
             var viewModel = mainWindow.InitializeWorkspace(
                 new AnimationExportEngine(),
@@ -59,6 +60,8 @@ public sealed partial class App : Application
                 {
                     if (viewModel.IsDualPage)
                         mainWindow.GetVisualDescendants().OfType<DualWieldView>().Single().VerifySourceInteraction();
+                    if (Program.DualFilePickerUiSmokeRequested)
+                        await DualFilePickerSmoke.RunAsync(Path.GetDirectoryName(Program.RenderSmokePath!)!, mainWindow);
                     if (Program.BuildPreviewSmoke) await viewModel.BuildPreviewAsync();
                     else if (Program.PreviewSmokePath is { } castPath) await viewModel.Preview.LoadAsync(castPath);
                     if (viewModel.IsDualPage)
@@ -80,6 +83,8 @@ public sealed partial class App : Application
                         await TextMenuSmoke.RunAsync(mainWindow, viewModel);
                     if (Program.InspectorSmokeRequested)
                         await InspectorSmoke.RunAsync(mainWindow, viewModel);
+                    if (Program.HandCandidatesUiDirectory is { } handUiDirectory)
+                        await HandCandidatesUiSmoke.RunAsync(mainWindow, viewModel, handUiDirectory);
                     if (Program.WindowChromeSmokeRequested)
                         await WindowChromeSmoke.RunAsync(mainWindow, viewModel);
                     if (Program.SharedBaseBatchSmokeRequested)

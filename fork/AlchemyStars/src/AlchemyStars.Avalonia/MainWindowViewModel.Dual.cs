@@ -31,12 +31,57 @@ public sealed partial class MainWindowViewModel
         get => Animations.FirstOrDefault(a => a.Id == SelectedDual?.RightAnimationId);
         set { if (SelectedDual is not null && value is not null) SelectedDual.RightAnimationId = value.Id; RaiseDualSelection(); }
     }
-    public string DualSourceSummary => $"{Text.DualLeft}: {DualLeftSource?.DisplayName ?? "—"}\n{Text.DualRight}: {DualRightSource?.DisplayName ?? "—"}";
+    public bool HasDualLeftSource => DualLeftSource is not null;
+    public bool HasDualRightSource => DualRightSource is not null;
+    public string DualLeftFileName => Path.GetFileName(DualLeftSource?.Name ?? "");
+    public string DualRightFileName => Path.GetFileName(DualRightSource?.Name ?? "");
+
+    public async Task ChooseDualSourceAsync(bool left)
+    {
+        if (IsBusy || SelectedDual is not { } task) return;
+        var workspace = Workspace;
+        try
+        {
+            var path = (await picker.PickFilesAsync(FilePickerPurpose.Animation, false)).FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(path) || IsBusy || !ReferenceEquals(workspace, Workspace)
+                || !DualAnimations.Contains(task)) return;
+            path = Path.GetFullPath(path);
+            WorkspacePaths.RequireCastAnimation(path);
+            if (!File.Exists(path)) throw new FileNotFoundException("动画文件不存在 / Animation file is missing", path);
+            var currentId = left ? task.LeftAnimationId : task.RightAnimationId;
+            var otherId = left ? task.RightAnimationId : task.LeftAnimationId;
+            bool Matches(WorkspaceAnimation a) => string.Equals(a.Name, path, StringComparison.OrdinalIgnoreCase);
+            // Preserve configured sources without changing a task shared by another dual pair.
+            var source = Animations.FirstOrDefault(a => a.Id == currentId && a.Id != otherId && Matches(a))
+                ?? Animations.FirstOrDefault(a => a.Id != otherId && Matches(a));
+            if (source is null)
+            {
+                source = new WorkspaceAnimation
+                {
+                    Name = path,
+                    HandChoiceOverrides = HandChoiceFields.None,
+                    EnableLeftHandIK = false,
+                    EnableRightHandIK = false,
+                };
+                ApplyHandChoices(source);
+                Animations.Add(source);
+            }
+            if (left) task.LeftAnimationId = source.Id;
+            else task.RightAnimationId = source.Id;
+            preferences.RememberDirectory("animation", path);
+            RaiseDualSelection();
+        }
+        catch (Exception ex) { ShowDialog(Text.DualSources, ex.Message, true); }
+    }
+
+    public string DualSourceSummary => $"{Text.DualLeft}: {(HasDualLeftSource ? DualLeftFileName : "—")}\n{Text.DualRight}: {(HasDualRightSource ? DualRightFileName : "—")}";
 
     private void RaiseDualSelection()
     {
         OnPropertyChanged(nameof(HasSelectedDual)); OnPropertyChanged(nameof(DualLeftSource));
         OnPropertyChanged(nameof(DualRightSource)); OnPropertyChanged(nameof(DualSourceSummary));
+        OnPropertyChanged(nameof(HasDualLeftSource)); OnPropertyChanged(nameof(HasDualRightSource));
+        OnPropertyChanged(nameof(DualLeftFileName)); OnPropertyChanged(nameof(DualRightFileName));
         OnPropertyChanged(nameof(DualLeftIndex)); OnPropertyChanged(nameof(DualRightIndex));
     }
 
@@ -45,9 +90,7 @@ public sealed partial class MainWindowViewModel
         var task = new WorkspaceDualAnimation
         {
             Name = "dual_" + (DualAnimations.Count + 1),
-            LeftAnimationId = (SelectedAnimation ?? Animations.FirstOrDefault())?.Id ?? "",
         };
-        task.RightAnimationId = Animations.FirstOrDefault(a => a.Id != task.LeftAnimationId)?.Id ?? "";
         DualAnimations.Add(task); SelectedDual = task;
     }
 
@@ -107,7 +150,7 @@ public sealed partial class MainWindowViewModel
 
     public async Task ProcessDualAsync(bool preview, bool all = false)
     {
-        if (IsBusy || SelectedDual is null) return;
+        if (IsBusy || (SelectedDual is null && (preview || !all))) return;
         var selection = SelectedDual;
         var revision = dualRevision;
         var cache = Path.Combine(Path.GetTempPath(), "AlchemyStarsDualPreview", Guid.NewGuid().ToString("N"));
@@ -115,18 +158,49 @@ public sealed partial class MainWindowViewModel
         {
             IsBusy = true; Preview.Pause(); BusyMessage = preview ? Text.BuildingPreview : Text.Exporting;
             var snapshot = WorkspaceProjectStore.Snapshot(Workspace);
-            var index = DualAnimations.IndexOf(selection);
-            var tasks = all ? snapshot.DualAnimations.ToArray() : [snapshot.DualAnimations[index]];
-            ApplyDualOutputDirectory(tasks, preview, cache);
-            var destinationNames = tasks.SelectMany(t => DualWieldEngine.GetOutputFiles(snapshot, t, preview)).ToArray();
-            if (destinationNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != destinationNames.Length)
-                throw new InvalidDataException(Text.DualDuplicateOutputs);
-            var results = await Task.Run(() => tasks.Select(t => new DualWieldEngine().Export(snapshot, t, preview)).ToArray());
-            if (revision == dualRevision && ReferenceEquals(selection, SelectedDual) && preview)
+            var sources = snapshot.Animations.ToDictionary(a => a.Id);
+            var tasks = all && !preview
+                ? snapshot.DualAnimations.Where(t => t.LeftAnimationId != t.RightAnimationId
+                    && sources.ContainsKey(t.LeftAnimationId) && sources.ContainsKey(t.RightAnimationId)).ToArray()
+                : [snapshot.DualAnimations[DualAnimations.IndexOf(selection!)]];
+            if (tasks.Length == 0)
+                throw new InvalidDataException(Text.DualNoCompletePairs);
+            foreach (var task in tasks)
             {
-                var result = results[all ? index : 0];
-                await Preview.LoadAsync(result.OutputFile, Text.PreviewSnapshot + " · " + selection.Name);
+                if (preview) task.OutputFolder = cache;
+                else if (sources.TryGetValue(task.LeftAnimationId, out var source))
+                    task.OutputFolder = ResolveBlendOutputDirectory(source.Name, task.OutputFolder);
             }
+            var destinations = tasks.Select(task => DualWieldEngine.GetOutputFiles(snapshot, task, preview)).ToArray();
+            if (all && !preview)
+            {
+                var modelBatches = Enumerable.Range(0, tasks.Length)
+                    .Where(i => tasks[i].ExportWeaponModels &&
+                        (tasks[i].Mode != DualModelMode.CombinedWeapons ||
+                            (!string.IsNullOrEmpty(tasks[i].LeftWeaponBranch) && !string.IsNullOrEmpty(tasks[i].RightWeaponBranch))))
+                    .GroupBy(i =>
+                    {
+                        var t = tasks[i];
+                        return (t.OutputFolder.ToUpperInvariant(), t.Mode, t.LeftMount, t.RightMount,
+                            t.SourceMount, t.LeftWeaponBranch, t.RightWeaponBranch);
+                    })
+                    .Where(batch => batch.Count() > 1).ToArray();
+                foreach (var batch in modelBatches)
+                {
+                    var first = batch.First();
+                    foreach (var index in batch.Skip(1)) destinations[index] = [destinations[index][0]];
+                    if (modelBatches.Length == 1)
+                        destinations[first] = [destinations[first][0], Path.Combine(tasks[first].OutputFolder, ExportProjectName + "_dual_model.cast")];
+                }
+            }
+            var paths = destinations.SelectMany(files => files).ToArray();
+            if (paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != paths.Length)
+                throw new InvalidDataException(Text.DualDuplicateOutputs);
+            var engine = new DualWieldEngine();
+            var results = await Task.Run(() => tasks.Select((task, i) =>
+                engine.Export(snapshot, task, preview, destinations[i])).ToArray());
+            if (preview && revision == dualRevision && ReferenceEquals(selection, SelectedDual))
+                await Preview.LoadAsync(results[0].OutputFile, Text.PreviewSnapshot + " · " + selection!.Name);
             var warnings = results.SelectMany(r => r.UnmappedTargets).Distinct().ToArray();
             FooterStatus = string.Format(Text.ExportComplete, results.Length)
                 + (warnings.Length == 0 ? "" : " · " + Text.DualUnmapped + ": " + string.Join(", ", warnings));

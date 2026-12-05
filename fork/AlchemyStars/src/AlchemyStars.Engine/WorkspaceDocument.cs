@@ -26,6 +26,8 @@ public abstract class ObservableModel : INotifyPropertyChanged
 
 public sealed class WorkspaceDocument : ObservableModel
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WorkspaceHandChoices? HandChoices { get; set; }
     public int SchemaVersion { get; set; } = 1;
     public ObservableCollection<WorkspaceDualAnimation> DualAnimations { get; set; } = [];
     private bool enableAnimationTrimming;
@@ -111,6 +113,8 @@ public sealed class WorkspacePart : ObservableModel
 
 public sealed class WorkspaceAnimation : ObservableModel
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HandChoiceFields? HandChoiceOverrides { get; set; }
     private ObservableCollection<WorkspaceLayer> layers = [];
     private WorkspaceLayer? firstLayer;
     private string automaticOutputName = string.Empty;

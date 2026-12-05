@@ -42,6 +42,7 @@ public static class SharedBaseAnimationBatch
         var clone = new WorkspaceAnimation
         {
             Name = source.Name,
+            HandChoiceOverrides = source.HandChoiceOverrides,
             OutputFolder = source.OutputFolder,
             OutputFramerate = source.OutputFramerate,
             WeaponFollowMode = source.WeaponFollowMode,

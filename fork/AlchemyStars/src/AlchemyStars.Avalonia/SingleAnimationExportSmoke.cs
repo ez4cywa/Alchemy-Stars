@@ -33,7 +33,7 @@ internal static class SingleAnimationExportSmoke
         await vm.ExportSelectedAnimationAsync();
         var captured = engine.Request!;
         Require(captured.Animations.Count == 1 && captured.Animations[0] with { Layers = original.Animations[1].Layers }
-            == original.Animations[1] with { OutputFolder = unified },
+            == original.Animations[1] with { OutputFolder = Path.Combine(unified, "Untitled") },
             "Single export lost the selected job settings or picked the wrong index.");
         Require(captured.Options == original.Options && captured.Animations[0].Layers!.SequenceEqual(original.Animations[1].Layers!),
             "Single export lost output options/layers.");
@@ -92,11 +92,11 @@ internal static class SingleAnimationExportSmoke
         realVm.Animations.Add(realSelected);
         realVm.SelectedAnimation = realSelected;
         await realVm.ExportSelectedAnimationAsync();
-        var outputChildren = Cast.NET.CastReader.Load(Path.Combine(folder, "chosen-from-ui.cast")).RootNodes.Single().Children;
+        var outputChildren = Cast.NET.CastReader.Load(Path.Combine(folder, "Untitled", "chosen-from-ui.cast")).RootNodes.Single().Children;
         for (var attempt = 0; attempt < 100 && realVm.Preview.FrameData is null; attempt++)
             await Task.Delay(10);
         Require(!realVm.DialogIsError, "Successful UI animation export reported an error.");
-        Require(realVm.Preview.HasScene && realVm.Preview.Source == Path.Combine(folder, "chosen-from-ui.cast"),
+        Require(realVm.Preview.HasScene && realVm.Preview.Source == Path.Combine(folder, "Untitled", "chosen-from-ui.cast"),
             "Successful UI animation export did not load its independent preview scene.");
         Require(realVm.Preview.FrameData is { TriangleCount: > 0 },
             "Independent export preview did not render the model geometry.");
